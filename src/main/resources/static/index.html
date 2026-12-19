@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vendors</title>
+</head>
+<body>
+
+<h2>Vendor List</h2>
+<ul id="vendorList"></ul>
+
+<script>
+fetch("http://localhost:8080/vendors")
+  .then(res => res.json())
+  .then(data => {
+    const list = document.getElementById("vendorList");
+    data.forEach(v => {
+        const li = document.createElement("li");
+        li.textContent = v.vendorName;
+        list.appendChild(li);
+    });
+  });
+</script>
+
+</body>
+</html>

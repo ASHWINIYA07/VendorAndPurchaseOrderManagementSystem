@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Low-Fidelity Wireframes & User Flow — Vendor & Purchase Order Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --ink-3: #64748b;
+      --line: #94a3b8;
+      --line-soft: #cbd5e1;
+      --fill: #e2e8f0;
+      --fill-soft: #f8fafc;
+      --accent: #1e40af;
+      --accent-soft: #dbeafe;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 20px 20px,
+        var(--bg);
+      line-height: 1.45;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--ink);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      border-radius: 4px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover { background: var(--fill-soft); }
+    .btn.active { background: var(--ink); color: #fff; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: #1d4ed8; }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px dashed var(--line);
+      flex-wrap: wrap;
+    }
+
+    .section-head .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    /* User Flow Canvas */
+    .flow-card {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 36px;
+      box-shadow: 4px 4px 0 #cbd5e1;
+      overflow-x: auto;
+    }
+
+    .flow-svg {
+      width: 100%;
+      min-width: 980px;
+      height: auto;
+      display: block;
+    }
+
+    .flow-node {
+      cursor: pointer;
+    }
+
+    .flow-node rect {
+      fill: #fff;
+      stroke: #0f172a;
+      stroke-width: 1.6;
+      transition: fill 0.15s ease;
+    }
+
+    .flow-node:hover rect {
+      fill: #dbeafe;
+      stroke: #1e40af;
+    }
+
+    .flow-node.start rect {
+      fill: #0f172a;
+    }
+
+    .flow-node.start text {
+      fill: #fff;
+    }
+
+    .flow-legend {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line-soft);
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    /* Wireframe Grid */
+    .wf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+      gap: 28px;
+    }
+
+    .wf-grid.single {
+      grid-template-columns: 1fr;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .wf-sheet {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 #cbd5e1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      scroll-margin-top: 90px;
+    }
+
+    .wf-sheet.highlight {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .wf-meta {
+      padding: 12px 16px;
+      border-bottom: 1.5px solid var(--ink);
+      background: var(--fill-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wf-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wf-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      border-radius: 4px;
+    }
+
+    .wf-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .wf-route {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    /* Browser Frame inside Wireframe */
+    .wf-canvas {
+      padding: 16px;
+      flex: 1;
+    }
+
+    .frame {
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .frame-bar {
+      height: 24px;
+      background: var(--fill);
+      border-bottom: 1.5px solid var(--ink);
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink-2);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid var(--ink);
+      background: #fff;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      min-height: 268px;
+    }
+
+    .wf-sidebar {
+      border-right: 1.5px solid var(--ink);
+      background: var(--fill-soft);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wf-logo {
+      height: 22px;
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      border-radius: 3px;
+    }
+
+    .wf-nav {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      padding: 5px 6px;
+      border: 1px dashed var(--line);
+      border-radius: 3px;
+      color: var(--ink-2);
+    }
+
+    .wf-nav.active {
+      border: 1.5px solid var(--ink);
+      background: var(--fill);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .wf-main {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .wf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 8px;
+    }
+
+    .wf-h {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .wf-btn {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .wf-btn.dark {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .wf-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wf-input {
+      flex: 1;
+      min-width: 80px;
+      height: 22px;
+      border: 1px solid var(--ink-2);
+      border-radius: 3px;
+      background: #fff;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: var(--ink-3);
+    }
+
+    .wf-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .wf-kpi {
+      border: 1px solid var(--ink-2);
+      border-radius: 4px;
+      padding: 7px 6px;
+      background: var(--fill-soft);
+    }
+
+    .wf-kpi .lbl {
+      font-family: var(--mono);
+      font-size: 7.5px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    .wf-kpi .val {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .wf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 8.5px;
+    }
+
+    .wf-table th, .wf-table td {
+      border: 1px solid var(--line);
+      padding: 5px 6px;
+      text-align: left;
+    }
+
+    .wf-table th {
+      background: var(--fill);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .wf-pill {
+      display: inline-block;
+      border: 1px solid var(--ink);
+      border-radius: 99px;
+      padding: 1px 6px;
+      font-size: 7.5px;
+      font-weight: 600;
+      background: var(--fill-soft);
+    }
+
+    .wf-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .wf-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .wf-field.full { grid-column: 1 / -1; }
+
+    .wf-label {
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .wf-box {
+      border: 1px dashed var(--line);
+      background: var(--fill-soft);
+      border-radius: 4px;
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: var(--ink-2);
+    }
+
+    .wf-x-box {
+      border: 1px solid var(--ink-2);
+      border-radius: 4px;
+      height: 70px;
+      background:
+        linear-gradient(to top right, transparent 48.5%, #94a3b8 49%, #94a3b8 51%, transparent 51.5%),
+        linear-gradient(to bottom right, transparent 48.5%, #94a3b8 49%, #94a3b8 51%, transparent 51.5%),
+        #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      color: var(--ink-2);
+    }
+
+    .wf-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .wf-step {
+      border: 1px solid var(--ink-2);
+      border-radius: 3px;
+      padding: 4px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+
+    .wf-step.done { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .wf-step.curr { background: var(--fill); font-weight: 700; border: 1.5px solid var(--ink); }
+
+    /* Annotations Footer */
+    .wf-notes {
+      padding: 12px 16px;
+      border-top: 1.5px dashed var(--line);
+      background: var(--fill-soft);
+      font-size: 12px;
+      color: var(--ink-2);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .wf-notes ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .wf-notes li { margin-bottom: 2px; }
+
+    .wf-notes .api-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #93c5fd;
+      padding: 3px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 680px) {
+      .wf-grid { grid-template-columns: 1fr; }
+      .app-shell { grid-template-columns: 88px 1fr; }
+      .wf-kpis { grid-template-columns: repeat(2, 1fr); }
+      .wf-notes { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .topbar { position: static; }
+      body { background: #fff; }
+      .wf-sheet { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tag">LO-FI</span>
+      <div>
+        <h1>Vendor &amp; Purchase Order Management — Low-Fidelity Wireframes</h1>
+        <p>9 screens · Complete navigation architecture · Entity-aligned REST endpoints</p>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn active" id="gridBtn" onclick="setLayout('grid')">Grid View</button>
+      <button class="btn" id="singleBtn" onclick="setLayout('single')">Single Column</button>
+      <button class="btn" onclick="window.print()">Print / Save PDF</button>
+      <a class="btn primary" href="index.html">Open High-Fidelity Prototype &rarr;</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Complete User Flow Diagram -->
+    <section>
+      <div class="section-head">
+        <div>
+          <div class="kicker">Information Architecture</div>
+          <h2>Navigation &amp; Complete End-to-End User Flow</h2>
+          <p>Click any wireframe node below to jump straight to that screen blueprint.</p>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <svg class="flow-svg" viewBox="0 0 1120 340" xmlns="http://www.w3.org/2000/svg" aria-label="User flow diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+            </marker>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e40af" />
+            </marker>
+          </defs>
+
+          <!-- Edges -->
+          <!-- Dashboard -> Vendor List -->
+          <path d="M 165 150 L 230 80" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+          <text x="166" y="102" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#475569">Nav: Vendors</text>
+
+          <!-- Dashboard -> Item List -->
+          <path d="M 165 170 L 230 170" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+          <text x="172" y="162" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#475569">Items</text>
+
+          <!-- Dashboard -> Order List -->
+          <path d="M 165 190 L 230 260" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+          <text x="166" y="246" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#475569">Orders</text>
+
+          <!-- Vendor List -> Vendor Create -->
+          <path d="M 385 65 L 470 65" stroke="#1e40af" stroke-width="1.6" fill="none" marker-end="url(#arrowBlue)" />
+          <text x="394" y="56" font-family="IBM Plex Mono, monospace" font-size="9" fill="#1e40af">+ Add Vendor</text>
+
+          <!-- Vendor Create -> Vendor List (Save) -->
+          <path d="M 470 86 L 385 86" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow)" />
+          <text x="405" y="100" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#64748b">Save / Cancel</text>
+
+          <!-- Vendor List -> PO Create -->
+          <path d="M 385 95 C 430 140, 440 165, 470 165" stroke="#0f172a" stroke-width="1.4" fill="none" marker-end="url(#arrow)" />
+
+          <!-- Item List -> PO Create -->
+          <path d="M 385 170 L 470 170" stroke="#0f172a" stroke-width="1.4" fill="none" marker-end="url(#arrow)" />
+          <text x="394" y="162" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#475569">Pick Items</text>
+
+          <!-- Order List -> PO Create -->
+          <path d="M 385 255 C 435 235, 440 185, 470 185" stroke="#1e40af" stroke-width="1.6" fill="none" marker-end="url(#arrowBlue)" />
+          <text x="392" y="218" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#1e40af">+ New PO</text>
+
+          <!-- PO Create -> Order Details -->
+          <path d="M 635 175 L 705 175" stroke="#1e40af" stroke-width="1.8" fill="none" marker-end="url(#arrowBlue)" />
+          <text x="642" y="166" font-family="IBM Plex Mono, monospace" font-size="9" fill="#1e40af">Submit PO</text>
+
+          <!-- Order List -> Order Details -->
+          <path d="M 385 275 L 705 275 L 760 212" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+          <text x="488" y="268" font-family="IBM Plex Mono, monospace" font-size="9" fill="#475569">Click Order Row &rarr; View / Update Status</text>
+
+          <!-- Order Details -> Payments -->
+          <path d="M 865 155 L 935 90" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+          <text x="866" y="110" font-family="IBM Plex Mono, monospace" font-size="9" fill="#475569">Record Pay</text>
+
+          <!-- Order Details -> Deliveries -->
+          <path d="M 865 190 L 935 250" stroke="#0f172a" stroke-width="1.6" fill="none" marker-end="url(#arrow)" />
+          <text x="866" y="236" font-family="IBM Plex Mono, monospace" font-size="9" fill="#475569">Log Delivery</text>
+
+          <!-- Nodes -->
+          <g class="flow-node start" onclick="jumpTo('s1')">
+            <rect x="20" y="138" width="145" height="64" rx="8" />
+            <text x="92" y="163" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" opacity="0.8">SCREEN 01</text>
+            <text x="92" y="182" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Dashboard</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s2')">
+            <rect x="235" y="42" width="150" height="60" rx="8" />
+            <text x="310" y="65" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 02</text>
+            <text x="310" y="84" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Vendor List</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s3')">
+            <rect x="475" y="42" width="160" height="60" rx="8" />
+            <text x="555" y="65" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 03</text>
+            <text x="555" y="84" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Vendor Create</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s4')">
+            <rect x="235" y="140" width="150" height="60" rx="8" />
+            <text x="310" y="163" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 04</text>
+            <text x="310" y="182" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Item List</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s5')">
+            <rect x="475" y="140" width="160" height="64" rx="8" />
+            <text x="555" y="165" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 05</text>
+            <text x="555" y="184" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">PO Creation</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s6')">
+            <rect x="235" y="240" width="150" height="60" rx="8" />
+            <text x="310" y="263" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 06</text>
+            <text x="310" y="282" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Order List</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s7')">
+            <rect x="710" y="140" width="155" height="66" rx="8" />
+            <text x="787" y="163" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 07</text>
+            <text x="787" y="182" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Order Details</text>
+            <text x="787" y="197" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#1e40af">Status Stepper</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s8')">
+            <rect x="940" y="54" width="155" height="60" rx="8" />
+            <text x="1017" y="77" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 08</text>
+            <text x="1017" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Payments</text>
+          </g>
+
+          <g class="flow-node" onclick="jumpTo('s9')">
+            <rect x="940" y="226" width="155" height="60" rx="8" />
+            <text x="1017" y="249" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#64748b">SCREEN 09</text>
+            <text x="1017" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700">Deliveries</text>
+          </g>
+        </svg>
+
+        <div class="flow-legend">
+          <span>&#9632; Solid Dark Arrow: Primary Navigation / Selection</span>
+          <span style="color:#1e40af;">&#9632; Blue Arrow: Primary Creation Action</span>
+          <span>&#9633; Dashed Arrow: Return / Save Flow</span>
+          <span>&#9432; Order Lifecycle: PENDING &rarr; APPROVED &rarr; SHIPPED &rarr; DELIVERED / CANCELLED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- All Wireframes -->
+    <section>
+      <div class="section-head">
+        <div>
+          <div class="kicker">Low-Fidelity Blueprints</div>
+          <h2>All 9 Connected Screens</h2>
+          <p>Consistent 240px left sidebar, single top action bar, KPI row, filter bar, data table / 2-column form layout.</p>
+        </div>
+      </div>
+
+      <div class="wf-grid" id="wfGrid">
+        <!-- 01 Dashboard -->
+        <article class="wf-sheet" id="s1">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">01</span>
+              <span class="wf-title">Dashboard &amp; Global Navigation</span>
+            </div>
+            <span class="wf-route">#/dashboard</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Dashboard</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav active">Dashboard</div>
+                  <div class="wf-nav">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">Overview</span>
+                    <div class="wf-row"><span class="wf-btn">+ Add Vendor</span><span class="wf-btn dark">+ New PO</span></div>
+                  </div>
+                  <div class="wf-kpis">
+                    <div class="wf-kpi"><div class="lbl">Vendors</div><div class="val">[ 12 ]</div></div>
+                    <div class="wf-kpi"><div class="lbl">Open POs</div><div class="val">[ 05 ]</div></div>
+                    <div class="wf-kpi"><div class="lbl">Spend</div><div class="val">[ &#8377;XX ]</div></div>
+                    <div class="wf-kpi"><div class="lbl">Deliveries</div><div class="val">[ 03 ]</div></div>
+                  </div>
+                  <div class="wf-form-grid">
+                    <div class="wf-box" style="min-height:92px;">
+                      <strong>Recent Purchase Orders</strong><br/>
+                      #PO-101 | Vendor A | PENDING<br/>
+                      #PO-102 | Vendor B | SHIPPED<br/>
+                      #PO-103 | Vendor C | DELIVERED<br/>
+                      <em>[Link: View All Orders &rarr;]</em>
+                    </div>
+                    <div class="wf-x-box">[ Status Distribution Chart ]</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Entry hub showing real-time procurement KPIs and recent POs.</li>
+              <li>Persistent sidebar links every module in 1 click.</li>
+            </ul>
+            <span class="api-tag">GET /vendors /orders /deliveries</span>
+          </div>
+        </article>
+
+        <!-- 02 Vendor List -->
+        <article class="wf-sheet" id="s2">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">02</span>
+              <span class="wf-title">Vendor List Screen</span>
+            </div>
+            <span class="wf-route">#/vendors</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Vendors</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav active">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">Vendors (N)</span>
+                    <span class="wf-btn dark">+ Add Vendor &rarr; S03</span>
+                  </div>
+                  <div class="wf-row">
+                    <div class="wf-input">Search name / email / type...</div>
+                    <div class="wf-btn">Status: All v</div>
+                  </div>
+                  <table class="wf-table">
+                    <thead><tr><th>Vendor</th><th>Product Type</th><th>Contact</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                      <tr><td>Acme Office</td><td>Office</td><td>email | phone</td><td><span class="wf-pill">ACTIVE</span></td><td>[PO] [Edit] [Del]</td></tr>
+                      <tr><td>Nova Tech</td><td>Hardware</td><td>email | phone</td><td><span class="wf-pill">ACTIVE</span></td><td>[PO] [Edit] [Del]</td></tr>
+                      <tr><td>Prime Pack</td><td>Logistics</td><td>email | phone</td><td><span class="wf-pill">INACTIVE</span></td><td>[PO] [Edit] [Del]</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Search &amp; status filter bar above data table.</li>
+              <li>Row action <strong>[PO]</strong> jumps to PO Creation pre-selecting that vendor.</li>
+            </ul>
+            <span class="api-tag">GET / DELETE /vendors</span>
+          </div>
+        </article>
+
+        <!-- 03 Vendor Create -->
+        <article class="wf-sheet" id="s3">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">03</span>
+              <span class="wf-title">Vendor Creation / Edit Screen</span>
+            </div>
+            <span class="wf-route">#/vendors/new</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Add Vendor</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav active">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">&larr; Create Vendor</span>
+                    <span class="wf-btn">Cancel</span>
+                  </div>
+                  <div class="wf-form-grid">
+                    <div class="wf-field"><span class="wf-label">Vendor Name *</span><div class="wf-input">text input</div></div>
+                    <div class="wf-field"><span class="wf-label">Product Type *</span><div class="wf-input">dropdown / text</div></div>
+                    <div class="wf-field"><span class="wf-label">Email *</span><div class="wf-input">email input</div></div>
+                    <div class="wf-field"><span class="wf-label">Phone *</span><div class="wf-input">tel input</div></div>
+                    <div class="wf-field full"><span class="wf-label">Address *</span><div class="wf-input" style="height:36px;">multiline textarea</div></div>
+                    <div class="wf-field"><span class="wf-label">Status</span><div class="wf-input">ACTIVE | INACTIVE</div></div>
+                    <div class="wf-field"><span class="wf-label">Live Card Preview</span><div class="wf-box">[Preview badge &amp; info]</div></div>
+                  </div>
+                  <div class="wf-row" style="justify-content:flex-end;">
+                    <span class="wf-btn">Save &amp; Back to List</span>
+                    <span class="wf-btn dark">Save &amp; Create PO &rarr;</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Matches <code>Vendor</code> entity fields exactly (6 editable fields).</li>
+              <li>Right-side preview confirms details before submitting.</li>
+            </ul>
+            <span class="api-tag">POST / PUT /vendors</span>
+          </div>
+        </article>
+
+        <!-- 04 Item List -->
+        <article class="wf-sheet" id="s4">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">04</span>
+              <span class="wf-title">Item List &amp; Inventory Catalog</span>
+            </div>
+            <span class="wf-route">#/items</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Items</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav">Vendors</div>
+                  <div class="wf-nav active">Items</div>
+                  <div class="wf-nav">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">Item Catalog</span>
+                    <span class="wf-btn dark">+ Add Item</span>
+                  </div>
+                  <div class="wf-row">
+                    <div class="wf-input">Search item name / description...</div>
+                    <div class="wf-btn">Stock: All v</div>
+                  </div>
+                  <table class="wf-table">
+                    <thead><tr><th>ID</th><th>Item Name</th><th>Unit Price</th><th>Stock Qty</th><th>State</th></tr></thead>
+                    <tbody>
+                      <tr><td>#1</td><td>A4 Paper Ream</td><td>&#8377;320</td><td>140</td><td><span class="wf-pill">IN STOCK</span></td></tr>
+                      <tr><td>#2</td><td>Laser Toner</td><td>&#8377;2,450</td><td>6</td><td><span class="wf-pill">LOW</span></td></tr>
+                      <tr><td>#3</td><td>Ergonomic Chair</td><td>&#8377;8,900</td><td>0</td><td><span class="wf-pill">OUT</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Inline modal handles Add/Edit item (<code>itemName, description, unitPrice, stockQty</code>).</li>
+              <li>Low-stock badge alerts buyer to create a replenishment PO.</li>
+            </ul>
+            <span class="api-tag">GET/POST/PUT/DEL /items</span>
+          </div>
+        </article>
+
+        <!-- 05 Purchase Order Creation -->
+        <article class="wf-sheet" id="s5">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">05</span>
+              <span class="wf-title">Purchase Order Creation Screen</span>
+            </div>
+            <span class="wf-route">#/orders/new</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Create PO</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav active">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">&larr; Create Purchase Order</span>
+                    <span class="wf-btn">Cancel</span>
+                  </div>
+                  <div class="wf-form-grid">
+                    <div class="wf-field"><span class="wf-label">Select Vendor * [+ New]</span><div class="wf-input">dropdown: Vendor List</div></div>
+                    <div class="wf-field"><span class="wf-label">Initial Status</span><div class="wf-input">PENDING | APPROVED</div></div>
+                  </div>
+                  <div class="wf-box">
+                    <strong>Order Line Items</strong> (+ Add Row)<br/>
+                    [Item Dropdown v] &times; [Qty] @ [&#8377;Unit] = <strong>&#8377;Sub</strong> [x]<br/>
+                    [Item Dropdown v] &times; [Qty] @ [&#8377;Unit] = <strong>&#8377;Sub</strong> [x]
+                  </div>
+                  <div class="wf-row" style="justify-content:space-between; align-items:center;">
+                    <span class="wf-h">Auto Total: &#8377;XX,XXX</span>
+                    <span class="wf-btn dark">Create Order &rarr; S07</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Dynamic line items auto-calculate <code>totalAmount</code>.</li>
+              <li>On submit, redirects directly to the newly created Order Details (S07).</li>
+            </ul>
+            <span class="api-tag">POST /orders/{vendorId}</span>
+          </div>
+        </article>
+
+        <!-- 06 Order List -->
+        <article class="wf-sheet" id="s6">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">06</span>
+              <span class="wf-title">Order List Screen</span>
+            </div>
+            <span class="wf-route">#/orders</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Purchase Orders</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav active">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">Purchase Orders</span>
+                    <span class="wf-btn dark">+ New PO &rarr; S05</span>
+                  </div>
+                  <div class="wf-row">
+                    <span class="wf-pill">All</span>
+                    <span class="wf-pill">PENDING</span>
+                    <span class="wf-pill">APPROVED</span>
+                    <span class="wf-pill">SHIPPED</span>
+                    <span class="wf-pill">DELIVERED</span>
+                  </div>
+                  <table class="wf-table">
+                    <thead><tr><th>PO ID</th><th>Vendor</th><th>Total</th><th>Status</th><th>View</th></tr></thead>
+                    <tbody>
+                      <tr><td>#1001</td><td>Acme Office</td><td>&#8377;14,200</td><td><span class="wf-pill">PENDING</span></td><td>Open &rarr;</td></tr>
+                      <tr><td>#1002</td><td>Nova Tech</td><td>&#8377;48,500</td><td><span class="wf-pill">SHIPPED</span></td><td>Open &rarr;</td></tr>
+                      <tr><td>#1003</td><td>Prime Pack</td><td>&#8377;9,800</td><td><span class="wf-pill">DELIVERED</span></td><td>Open &rarr;</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Tab filters + search + vendor dropdown filter.</li>
+              <li>Clicking any row opens Order Details (S07).</li>
+            </ul>
+            <span class="api-tag">GET /orders</span>
+          </div>
+        </article>
+
+        <!-- 07 Order Details -->
+        <article class="wf-sheet" id="s7">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">07</span>
+              <span class="wf-title">Order Details &amp; Status Update</span>
+            </div>
+            <span class="wf-route">#/orders/:id</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — PO #1002</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav active">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">&larr; Order #1002</span>
+                    <div class="wf-row"><span class="wf-btn">Update Status v</span><span class="wf-btn dark">Advance &rarr;</span></div>
+                  </div>
+                  <div class="wf-stepper">
+                    <div class="wf-step done">1. PENDING</div>
+                    <div class="wf-step done">2. APPROVED</div>
+                    <div class="wf-step curr">3. SHIPPED</div>
+                    <div class="wf-step">4. DELIVERED</div>
+                  </div>
+                  <div class="wf-form-grid">
+                    <div class="wf-box"><strong>Line Items</strong><br/>Item A x2 = &#8377;X<br/>Item B x1 = &#8377;Y<br/><strong>Total: &#8377;Z</strong></div>
+                    <div class="wf-box"><strong>Vendor + Linked</strong><br/>Acme Office<br/>[Record Payment &rarr; S08]<br/>[Log Delivery &rarr; S09]</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Interactive stepper + status dropdown updates PO state live.</li>
+              <li>One-click links to record Payment or Delivery for this PO.</li>
+            </ul>
+            <span class="api-tag">PUT /orders/{id}/status</span>
+          </div>
+        </article>
+
+        <!-- 08 Payments -->
+        <article class="wf-sheet" id="s8">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">08</span>
+              <span class="wf-title">Payment Screen</span>
+            </div>
+            <span class="wf-route">#/payments</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Payments</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav">Orders</div>
+                  <div class="wf-nav active">Payments</div>
+                  <div class="wf-nav">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">Payments</span>
+                    <span class="wf-btn dark">+ Record Payment</span>
+                  </div>
+                  <div class="wf-kpis" style="grid-template-columns:repeat(3,1fr);">
+                    <div class="wf-kpi"><div class="lbl">Paid</div><div class="val">[ &#8377;XX ]</div></div>
+                    <div class="wf-kpi"><div class="lbl">Pending</div><div class="val">[ &#8377;YY ]</div></div>
+                    <div class="wf-kpi"><div class="lbl">Count</div><div class="val">[ 06 ]</div></div>
+                  </div>
+                  <table class="wf-table">
+                    <thead><tr><th>ID</th><th>PO Ref</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                      <tr><td>#P-1</td><td>#1003</td><td>Bank Transfer</td><td>&#8377;9,800</td><td><span class="wf-pill">PAID</span></td></tr>
+                      <tr><td>#P-2</td><td>#1002</td><td>UPI</td><td>&#8377;48,500</td><td><span class="wf-pill">PENDING</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Tracks <code>amount, paymentMethod, paymentStatus</code> + PO link.</li>
+              <li>Modal form records new payment directly from list or Order Details.</li>
+            </ul>
+            <span class="api-tag">GET / POST /payments</span>
+          </div>
+        </article>
+
+        <!-- 09 Deliveries -->
+        <article class="wf-sheet" id="s9">
+          <div class="wf-meta">
+            <div class="wf-title-wrap">
+              <span class="wf-num">09</span>
+              <span class="wf-title">Delivery Screen</span>
+            </div>
+            <span class="wf-route">#/deliveries</span>
+          </div>
+          <div class="wf-canvas">
+            <div class="frame">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span> ProcureFlow — Deliveries</div>
+              <div class="app-shell">
+                <aside class="wf-sidebar">
+                  <div class="wf-logo">PROCUREFLOW</div>
+                  <div class="wf-nav">Dashboard</div>
+                  <div class="wf-nav">Vendors</div>
+                  <div class="wf-nav">Items</div>
+                  <div class="wf-nav">Orders</div>
+                  <div class="wf-nav">Payments</div>
+                  <div class="wf-nav active">Deliveries</div>
+                </aside>
+                <div class="wf-main">
+                  <div class="wf-header">
+                    <span class="wf-h">Deliveries</span>
+                    <span class="wf-btn dark">+ Log Delivery</span>
+                  </div>
+                  <div class="wf-kpis" style="grid-template-columns:repeat(3,1fr);">
+                    <div class="wf-kpi"><div class="lbl">In Transit</div><div class="val">[ 02 ]</div></div>
+                    <div class="wf-kpi"><div class="lbl">Delivered</div><div class="val">[ 04 ]</div></div>
+                    <div class="wf-kpi"><div class="lbl">Scheduled</div><div class="val">[ 01 ]</div></div>
+                  </div>
+                  <table class="wf-table">
+                    <thead><tr><th>ID</th><th>PO Ref</th><th>Status</th><th>Update</th></tr></thead>
+                    <tbody>
+                      <tr><td>#D-1</td><td>#1002</td><td><span class="wf-pill">IN TRANSIT</span></td><td>[Mark Delivered]</td></tr>
+                      <tr><td>#D-2</td><td>#1003</td><td><span class="wf-pill">DELIVERED</span></td><td>Done</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-notes">
+            <ul>
+              <li>Tracks <code>deliveryStatus</code> across fulfillment lifecycle.</li>
+              <li>Quick inline status update synced with the PO workflow.</li>
+            </ul>
+            <span class="api-tag">GET / POST /deliveries</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setLayout(mode) {
+      const grid = document.getElementById('wfGrid');
+      const gridBtn = document.getElementById('gridBtn');
+      const singleBtn = document.getElementById('singleBtn');
+      if (mode === 'single') {
+        grid.classList.add('single');
+        singleBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+      } else {
+        grid.classList.remove('single');
+        gridBtn.classList.add('active');
+        singleBtn.classList.remove('active');
+      }
+    }
+
+    function jumpTo(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      document.querySelectorAll('.wf-sheet').forEach(s => s.classList.remove('highlight'));
+      el.classList.add('highlight');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => el.classList.remove('highlight'), 2200);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProcureFlow — High-Fidelity Prototype | Vendor &amp; Purchase Order Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM TOKENS — Single consistent palette, type, spacing, radii
+       ===================================================================== */
+    :root {
+      /* Brand */
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      /* Neutrals */
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-text: #cbd5e1;
+      --sidebar-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+
+      /* Semantic */
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-text: #92400e;
+      --warning-border: #fde68a;
+
+      --info: #2563eb;
+      --info-bg: #eff6ff;
+      --info-text: #1e40af;
+      --info-border: #bfdbfe;
+
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-text: #5b21b6;
+      --purple-border: #ddd6fe;
+
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fecaca;
+
+      /* Spacing (4px base) */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+
+      /* Radii */
+      --r-sm: 6px;
+      --r-md: 8px;
+      --r-lg: 12px;
+      --r-full: 999px;
+
+      /* Elevation */
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+
+      /* Layout */
+      --sidebar-w: 248px;
+      --topbar-h: 64px;
+      --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* =====================================================================
+       APP SHELL
+       ===================================================================== */
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 50;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-brand {
+      height: var(--topbar-h);
+      padding: 0 var(--sp-5);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, #3b82f6, #1e40af);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    .brand-text strong {
+      display: block;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      display: block;
+      color: var(--sidebar-muted);
+      font-size: 11px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-4) var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-section {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--sidebar-muted);
+      padding: var(--sp-4) var(--sp-3) var(--sp-2);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: 9px 12px;
+      border-radius: var(--r-md);
+      color: var(--sidebar-text);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      text-decoration: none;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.45);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-item.active .nav-icon { opacity: 1; }
+
+    .nav-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: var(--r-full);
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+
+    .nav-item.active .nav-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: var(--sp-4);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: var(--sidebar-muted);
+    }
+
+    .proto-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--r-md);
+      padding: 8px 10px;
+      color: #e2e8f0;
+      margin-bottom: var(--sp-2);
+    }
+
+    .proto-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: #93c5fd;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-family: inherit;
+      padding: 0;
+      font-weight: 500;
+    }
+
+    .reset-link:hover { text-decoration: underline; }
+
+    /* Main Column */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--sp-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      min-width: 0;
+    }
+
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+    }
+
+    .quick-search {
+      position: relative;
+      width: 240px;
+    }
+
+    .quick-search input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 34px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quick-search input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+    }
+
+    .quick-search svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    .content {
+      padding: var(--sp-6);
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Page Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-6);
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       BUTTONS — Consistent height, radius, typography, focus rings
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: var(--r-md);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.06s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2); }
+    .btn:hover { text-decoration: none; }
+
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: var(--r-sm); }
+    .btn-sm svg { width: 14px; height: 14px; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-secondary:hover { background: var(--surface-2); border-color: #94a3b8; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2);
+    }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger-solid:hover { background: #b91c1c; }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #047857; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    .icon-btn.del:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .icon-btn svg { width: 15px; height: 15px; }
+
+    /* =====================================================================
+       CARDS & KPI GRID
+       ===================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .card-header {
+      padding: var(--sp-5) var(--sp-6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    .card-body { padding: var(--sp-6); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-6);
+    }
+
+    .kpi-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-5);
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--r-md);
+      display: grid;
+      place-items: center;
+    }
+
+    .kpi-icon svg { width: 17px; height: 17px; }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    /* =====================================================================
+       TABLES & TOOLBARS
+       ===================================================================== */
+    .toolbar {
+      padding: var(--sp-4) var(--sp-5);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      height: 36px;
+      min-width: 240px;
+      padding: 0 12px 0 34px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+    }
+
+    .search-wrap { position: relative; }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: var(--r-md);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-xs); }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--text-3);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody tr.clickable { cursor: pointer; transition: background 0.1s ease; }
+    tbody tr.clickable:hover { background: #f8fafc; }
+
+    .entity-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--r-md);
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      font-weight: 700;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .subtext {
+      display: block;
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 400;
+    }
+
+    .actions-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--r-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .badge.no-dot::before { display: none; }
+
+    .badge-success { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .badge-neutral { background: var(--surface-2); color: var(--text-2); border-color: var(--border); }
+
+    /* =====================================================================
+       FORMS
+       ===================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-5);
+    }
+
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: var(--sp-6);
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-4);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field .req { color: var(--danger); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      padding: 0 12px;
+      height: 38px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .textarea {
+      height: auto;
+      min-height: 88px;
+      padding: 10px 12px;
+      resize: vertical;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+    }
+
+    .field-hint { font-size: 12px; color: var(--text-3); }
+
+    .form-footer {
+      padding: var(--sp-4) var(--sp-6);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 0 0 var(--r-lg) var(--r-lg);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       ORDER LIFECYCLE STEPPER
+       ===================================================================== */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-3);
+      position: relative;
+    }
+
+    .step {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: var(--sp-3) var(--sp-4);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step:hover { border-color: var(--primary-border); background: #fff; }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .step strong { display: block; font-size: 12.5px; color: var(--text); }
+    .step span { display: block; font-size: 11px; color: var(--text-3); }
+
+    .step.done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+    .step.done .step-num {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .step.current {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.12);
+    }
+    .step.current .step-num {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .step.current strong { color: var(--primary); }
+
+    /* Progress Bars */
+    .dist-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .dist-row:last-child { margin-bottom: 0; }
+    .dist-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: var(--r-full);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: var(--r-full); transition: width 0.35s ease; }
+
+    /* Timeline */
+    .timeline { display: flex; flex-direction: column; gap: 12px; }
+    .tl-item {
+      display: flex;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .tl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 5px;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    /* Empty State */
+    .empty {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-3);
+    }
+    .empty h3 { margin: 8px 0 4px; font-size: 15px; color: var(--text); }
+    .empty p { margin: 0 0 16px; font-size: 13px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: var(--sp-4);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: pop 0.16s ease;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      padding: var(--sp-5) var(--sp-6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
+
+    .modal-body { padding: var(--sp-5) var(--sp-6); }
+    .modal-foot {
+      padding: var(--sp-4) var(--sp-6);
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--sp-2);
+    }
+
+    /* Toasts */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 200;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--sidebar-bg);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.info { border-left: 4px solid #3b82f6; }
+    .toast.danger { border-left: 4px solid #ef4444; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Design System Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: var(--sp-3);
+    }
+
+    .swatch {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .swatch:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .swatch-color { height: 64px; }
+    .swatch-info { padding: 10px 12px; background: #fff; }
+    .swatch-info strong { display: block; font-size: 12.5px; }
+    .swatch-info code { font-size: 11.5px; color: var(--text-3); }
+
+    /* Interactive Flow SVG */
+    .flow-wrap { overflow-x: auto; }
+    .flow-svg { width: 100%; min-width: 900px; height: auto; display: block; }
+    .flow-box { cursor: pointer; }
+    .flow-box rect { transition: all 0.15s ease; }
+    .flow-box:hover rect { stroke: #1e40af; stroke-width: 2.2; fill: #eff6ff; }
+
+    /* Overlay for mobile sidebar */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 40;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-asymmetric { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main-wrap { margin-left: 0; }
+      .menu-btn { display: inline-flex; }
+      .quick-search { display: none; }
+      .form-grid, .grid-2 { grid-template-columns: 1fr; }
+      .content { padding: var(--sp-4); }
+      .topbar { padding: 0 var(--sp-4); }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid, .kpi-grid.cols-3 { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-mark">PF</div>
+        <div class="brand-text">
+          <strong>ProcureFlow</strong>
+          <span>Vendor &amp; PO Prototype</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-section">Workspace</div>
+        <button class="nav-item" data-route="dashboard" onclick="navigate('dashboard')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</span>
+        </button>
+        <button class="nav-item" data-route="vendors" onclick="navigate('vendors')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Vendors</span>
+          <span class="nav-count" id="navVendorCount">0</span>
+        </button>
+        <button class="nav-item" data-route="items" onclick="navigate('items')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Item List</span>
+          <span class="nav-count" id="navItemCount">0</span>
+        </button>
+        <button class="nav-item" data-route="orders" onclick="navigate('orders')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>Purchase Orders</span>
+          <span class="nav-count" id="navOrderCount">0</span>
+        </button>
+        <button class="nav-item" data-route="payments" onclick="navigate('payments')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Payments</span>
+          <span class="nav-count" id="navPaymentCount">0</span>
+        </button>
+        <button class="nav-item" data-route="deliveries" onclick="navigate('deliveries')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Deliveries</span>
+          <span class="nav-count" id="navDeliveryCount">0</span>
+        </button>
+
+        <div class="nav-section">Prototype &amp; Spec</div>
+        <button class="nav-item" data-route="user-flow" onclick="navigate('user-flow')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/></svg>User Flow Map</span>
+        </button>
+        <button class="nav-item" data-route="design-system" onclick="navigate('design-system')">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2.5-2 4-4 4h-2a2 2 0 0 0-2 2v1a3 3 0 0 1-2 3Z"/></svg>Design System</span>
+        </button>
+        <a class="nav-item" href="wireframes.html">
+          <span class="nav-left"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>Lo-Fi Wireframes</span>
+          <span style="font-size:11px;opacity:.65;">&nearr;</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="proto-pill">
+          <span><span class="proto-dot"></span>Interactive Demo</span>
+          <button class="reset-link" onclick="confirmResetData()">Reset</button>
+        </div>
+        <div>Data saves locally in your browser.</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb" id="breadcrumb">ProcureFlow / <strong>Dashboard</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="quick-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="globalSearch" placeholder="Jump to vendor, PO #, item..." onkeydown="handleGlobalSearch(event)" />
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="navigate('vendor-form')">+ Vendor</button>
+          <button class="btn btn-primary btn-sm" onclick="navigate('po-create')">+ Create PO</button>
+        </div>
+      </header>
+
+      <main class="content" id="view"></main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    /* =====================================================================
+       STATE & SEED DATA (Mirrors Spring Boot Entities)
+       Vendor, Item, PurchaseOrder, OrderItem, Payment, Delivery
+       ===================================================================== */
+    const STORAGE_KEY = 'procureflow_prototype_v1';
+
+    function createSeedData() {
+      return {
+        nextIds: { vendor: 5, item: 7, order: 1005, orderItem: 10, payment: 4, delivery: 4 },
+        vendors: [
+          {
+            vendorId: 1,
+            vendorName: 'Apex Office Supplies',
+            email: 'orders@apexoffice.in',
+            phone: '+91 98401 22310',
+            address: '42 Anna Salai, Guindy, Chennai 600032',
+            status: 'ACTIVE',
+            productType: 'Office Supplies'
+          },
+          {
+            vendorId: 2,
+            vendorName: 'Nova Tech Distributors',
+            email: 'procurement@novatech.in',
+            phone: '+91 98204 55109',
+            address: '18 Electronic City Phase 1, Bengaluru 560100',
+            status: 'ACTIVE',
+            productType: 'IT Hardware'
+          },
+          {
+            vendorId: 3,
+            vendorName: 'PrimePack Logistics',
+            email: 'sales@primepack.co.in',
+            phone: '+91 97110 84201',
+            address: '7B MIDC Industrial Area, Andheri East, Mumbai 400093',
+            status: 'ACTIVE',
+            productType: 'Packaging'
+          },
+          {
+            vendorId: 4,
+            vendorName: 'Vertex Ergonomics',
+            email: 'hello@vertexergo.in',
+            phone: '+91 94440 77823',
+            address: '112 Jubilee Hills, Hyderabad 500033',
+            status: 'INACTIVE',
+            productType: 'Furniture'
+          }
+        ],
+        items: [
+          { itemId: 1, itemName: 'A4 Copier Paper (500 Sheets)', description: '75 GSM multipurpose bright white ream', unitPrice: 320, stockQty: 140 },
+          { itemId: 2, itemName: 'Laser Printer Toner Cartridge', description: 'High-yield black toner (~3,000 pages)', unitPrice: 2450, stockQty: 6 },
+          { itemId: 3, itemName: '27" IPS Monitor (QHD)', description: 'Adjustable stand, HDMI & USB-C display', unitPrice: 18500, stockQty: 14 },
+          { itemId: 4, itemName: 'Mechanical Wireless Keyboard', description: 'Compact 84-key Bluetooth / 2.4GHz', unitPrice: 3400, stockQty: 28 },
+          { itemId: 5, itemName: 'Corrugated Shipping Box (M)', description: '5-ply heavy duty kraft carton (pack of 25)', unitPrice: 1250, stockQty: 85 },
+          { itemId: 6, itemName: 'Ergonomic Mesh Office Chair', description: 'Lumbar support, 3D armrests, class-4 lift', unitPrice: 8900, stockQty: 0 }
+        ],
+        orders: [
+          {
+            orderId: 1001,
+            vendorId: 1,
+            status: 'DELIVERED',
+            totalAmount: 14250,
+            createdAt: '2026-12-04',
+            history: [
+              { status: 'PENDING', note: 'Purchase order created', time: '2026-12-04 10:15' },
+              { status: 'APPROVED', note: 'Budget approved by Finance', time: '2026-12-04 14:40' },
+              { status: 'SHIPPED', note: 'Dispatched by vendor', time: '2026-12-06 09:20' },
+              { status: 'DELIVERED', note: 'Goods received at warehouse', time: '2026-12-08 16:05' }
+            ]
+          },
+          {
+            orderId: 1002,
+            vendorId: 2,
+            status: 'SHIPPED',
+            totalAmount: 47200,
+            createdAt: '2026-12-12',
+            history: [
+              { status: 'PENDING', note: 'Purchase order created', time: '2026-12-12 11:00' },
+              { status: 'APPROVED', note: 'Approved by IT Lead', time: '2026-12-13 09:45' },
+              { status: 'SHIPPED', note: 'AWB #BLR-88241 in transit', time: '2026-12-15 17:30' }
+            ]
+          },
+          {
+            orderId: 1003,
+            vendorId: 3,
+            status: 'APPROVED',
+            totalAmount: 12500,
+            createdAt: '2026-12-16',
+            history: [
+              { status: 'PENDING', note: 'Purchase order created', time: '2026-12-16 13:10' },
+              { status: 'APPROVED', note: 'Approved for dispatch', time: '2026-12-17 10:00' }
+            ]
+          },
+          {
+            orderId: 1004,
+            vendorId: 1,
+            status: 'PENDING',
+            totalAmount: 9800,
+            createdAt: '2026-12-18',
+            history: [
+              { status: 'PENDING', note: 'Awaiting manager approval', time: '2026-12-18 15:25' }
+            ]
+          }
+        ],
+        orderItems: [
+          { orderItemId: 1, orderId: 1001, itemId: 1, quantity: 20, price: 320 },
+          { orderItemId: 2, orderId: 1001, itemId: 2, quantity: 3, price: 2450 },
+          { orderItemId: 3, orderId: 1002, itemId: 3, quantity: 2, price: 18500 },
+          { orderItemId: 4, orderId: 1002, itemId: 4, quantity: 3, price: 3400 },
+          { orderItemId: 5, orderId: 1003, itemId: 5, quantity: 10, price: 1250 },
+          { orderItemId: 6, orderId: 1004, itemId: 2, quantity: 4, price: 2450 }
+        ],
+        payments: [
+          { paymentId: 1, orderId: 1001, amount: 14250, paymentMethod: 'Bank Transfer', paymentStatus: 'PAID', date: '2026-12-09' },
+          { paymentId: 2, orderId: 1002, amount: 25000, paymentMethod: 'UPI', paymentStatus: 'PAID', date: '2026-12-14' },
+          { paymentId: 3, orderId: 1003, amount: 12500, paymentMethod: 'Corporate Card', paymentStatus: 'PENDING', date: '2026-12-17' }
+        ],
+        deliveries: [
+          { deliveryId: 1, orderId: 1001, deliveryStatus: 'DELIVERED', reference: 'DLV-MAA-4401', date: '2026-12-08' },
+          { deliveryId: 2, orderId: 1002, deliveryStatus: 'IN TRANSIT', reference: 'BLR-88241', date: '2026-12-15' },
+          { deliveryId: 3, orderId: 1003, deliveryStatus: 'SCHEDULED', reference: 'MUM-11092', date: '2026-12-20' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createSeedData();
+    }
+
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateNavCounts();
+    }
+
+    // View filter state (UI only)
+    const ui = {
+      route: 'dashboard',
+      params: {},
+      vendorSearch: '',
+      vendorStatus: 'ALL',
+      itemSearch: '',
+      itemStock: 'ALL',
+      orderSearch: '',
+      orderStatus: 'ALL',
+      orderVendor: 'ALL',
+      paymentFilter: 'ALL',
+      deliveryFilter: 'ALL',
+      poDraftVendor: '',
+      poDraftStatus: 'PENDING',
+      poDraftLines: [{ itemId: 1, quantity: 5 }]
+    };
+
+    /* =====================================================================
+       UTILITIES
+       ===================================================================== */
+    const esc = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+    const initials = (name) => (name || 'V')
+      .split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+
+    const nowStamp = () => {
+      const d = new Date();
+      return d.toISOString().slice(0, 10) + ' ' + d.toTimeString().slice(0, 5);
+    };
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    const getVendor = (id) => state.vendors.find(v => v.vendorId === Number(id));
+    const getItem = (id) => state.items.find(i => i.itemId === Number(id));
+    const getOrder = (id) => state.orders.find(o => o.orderId === Number(id));
+
+    function statusBadge(status) {
+      const s = String(status || '').toUpperCase();
+      const map = {
+        ACTIVE: 'badge-success',
+        DELIVERED: 'badge-success',
+        PAID: 'badge-success',
+        'IN STOCK': 'badge-success',
+        PENDING: 'badge-warning',
+        SCHEDULED: 'badge-warning',
+        'LOW STOCK': 'badge-warning',
+        APPROVED: 'badge-info',
+        SHIPPED: 'badge-purple',
+        'IN TRANSIT': 'badge-purple',
+        DISPATCHED: 'badge-info',
+        INACTIVE: 'badge-neutral',
+        CANCELLED: 'badge-danger',
+        FAILED: 'badge-danger',
+        'OUT OF STOCK': 'badge-danger'
+      };
+      return `<span class="badge ${map[s] || 'badge-neutral'}">${esc(s)}</span>`;
+    }
+
+    function itemStockLabel(qty) {
+      if (qty <= 0) return 'OUT OF STOCK';
+      if (qty <= 10) return 'LOW STOCK';
+      return 'IN STOCK';
+    }
+
+    function toast(msg, type = 'success') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      const icon = type === 'success' ? '✓' : type === 'danger' ? '!' : 'i';
+      el.innerHTML = `<span style="font-weight:800;">${icon}</span><span>${esc(msg)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(16px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarOverlay').classList.toggle('open', open);
+    }
+
+    function updateNavCounts() {
+      document.getElementById('navVendorCount').textContent = state.vendors.length;
+      document.getElementById('navItemCount').textContent = state.items.length;
+      document.getElementById('navOrderCount').textContent = state.orders.length;
+      document.getElementById('navPaymentCount').textContent = state.payments.length;
+      document.getElementById('navDeliveryCount').textContent = state.deliveries.length;
+    }
+
+    function handleGlobalSearch(e) {
+      if (e.key !== 'Enter') return;
+      const q = e.target.value.trim();
+      if (!q) return;
+      if (/^#?\d+$/.test(q)) {
+        const id = Number(q.replace('#', ''));
+        if (getOrder(id)) {
+          e.target.value = '';
+          navigate('order-detail', { id });
+          return;
+        }
+      }
+      if (state.vendors.some(v => v.vendorName.toLowerCase().includes(q.toLowerCase()))) {
+        ui.vendorSearch = q;
+        navigate('vendors');
+      } else if (state.items.some(i => i.itemName.toLowerCase().includes(q.toLowerCase()))) {
+        ui.itemSearch = q;
+        navigate('items');
+      } else {
+        ui.orderSearch = q;
+        navigate('orders');
+      }
+    }
+
+    function confirmResetData() {
+      openModal(`
+        <div class="modal-head"><h3>Reset Demo Data?</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <div class="modal-body">
+          <p style="margin:0;color:var(--text-2);">This restores all sample vendors, items, purchase orders, payments, and deliveries back to their initial prototype state.</p>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-danger-solid" onclick="resetDemoData()">Reset Prototype</button>
+        </div>
+      `);
+    }
+
+    function resetDemoData() {
+      state = createSeedData();
+      saveState();
+      closeModal();
+      toast('Demo data restored to initial state', 'info');
+      navigate('dashboard');
+    }
+
+    /* =====================================================================
+       ROUTER
+       ===================================================================== */
+    function navigate(route, params = {}) {
+      ui.route = route;
+      ui.params = params;
+      if (route === 'po-create') {
+        ui.poDraftVendor = params.vendorId ? String(params.vendorId) : (state.vendors.find(v => v.status === 'ACTIVE')?.vendorId || state.vendors[0]?.vendorId || '');
+        ui.poDraftStatus = 'PENDING';
+        const firstItem = params.itemId ? getItem(params.itemId) : state.items[0];
+        ui.poDraftLines = firstItem ? [{ itemId: firstItem.itemId, quantity: 2 }] : [];
+      }
+      toggleSidebar(false);
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function setActiveNav(route) {
+      const map = { 'vendor-form': 'vendors', 'po-create': 'orders', 'order-detail': 'orders' };
+      const key = map[route] || route;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.route === key);
+      });
+    }
+
+    function render() {
+      updateNavCounts();
+      setActiveNav(ui.route);
+      const view = document.getElementById('view');
+      const bc = document.getElementById('breadcrumb');
+
+      switch (ui.route) {
+        case 'dashboard':
+          bc.innerHTML = 'ProcureFlow / <strong>Dashboard</strong>';
+          view.innerHTML = renderDashboard();
+          break;
+        case 'vendors':
+          bc.innerHTML = 'ProcureFlow / <strong>Vendors</strong>';
+          view.innerHTML = renderVendors();
+          break;
+        case 'vendor-form':
+          bc.innerHTML = `ProcureFlow / <a href="javascript:void(0)" onclick="navigate('vendors')">Vendors</a> / <strong>${ui.params.id ? 'Edit Vendor' : 'Create Vendor'}</strong>`;
+          view.innerHTML = renderVendorForm();
+          updateVendorPreview();
+          break;
+        case 'items':
+          bc.innerHTML = 'ProcureFlow / <strong>Item List</strong>';
+          view.innerHTML = renderItems();
+          break;
+        case 'po-create':
+          bc.innerHTML = `ProcureFlow / <a href="javascript:void(0)" onclick="navigate('orders')">Purchase Orders</a> / <strong>Create Order</strong>`;
+          view.innerHTML = renderPoCreate();
+          break;
+        case 'orders':
+          bc.innerHTML = 'ProcureFlow / <strong>Purchase Orders</strong>';
+          view.innerHTML = renderOrders();
+          break;
+        case 'order-detail':
+          bc.innerHTML = `ProcureFlow / <a href="javascript:void(0)" onclick="navigate('orders')">Purchase Orders</a> / <strong>PO #${esc(ui.params.id)}</strong>`;
+          view.innerHTML = renderOrderDetail();
+          break;
+        case 'payments':
+          bc.innerHTML = 'ProcureFlow / <strong>Payments</strong>';
+          view.innerHTML = renderPayments();
+          break;
+        case 'deliveries':
+          bc.innerHTML = 'ProcureFlow / <strong>Deliveries</strong>';
+          view.innerHTML = renderDeliveries();
+          break;
+        case 'user-flow':
+          bc.innerHTML = 'ProcureFlow / <strong>User Flow Map</strong>';
+          view.innerHTML = renderUserFlow();
+          break;
+        case 'design-system':
+          bc.innerHTML = 'ProcureFlow / <strong>Design System</strong>';
+          view.innerHTML = renderDesignSystem();
+          break;
+        default:
+          navigate('dashboard');
+      }
+    }
+
+    /* =====================================================================
+       SCREEN 01: DASHBOARD
+       ===================================================================== */
+    function renderDashboard() {
+      const activeVendors = state.vendors.filter(v => v.status === 'ACTIVE').length;
+      const openOrders = state.orders.filter(o => !['DELIVERED', 'CANCELLED'].includes(o.status)).length;
+      const totalSpend = state.orders.filter(o => o.status !== 'CANCELLED').reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+      const pendingDeliveries = state.deliveries.filter(d => d.deliveryStatus !== 'DELIVERED').length;
+
+      const statusCounts = ['PENDING', 'APPROVED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map(st => ({
+        status: st,
+        count: state.orders.filter(o => o.status === st).length
+      }));
+      const totalOrders = Math.max(state.orders.length, 1);
+      const colors = { PENDING: '#d97706', APPROVED: '#2563eb', SHIPPED: '#7c3aed', DELIVERED: '#059669', CANCELLED: '#dc2626' };
+
+      const recentOrders = [...state.orders].sort((a, b) => b.orderId - a.orderId).slice(0, 5);
+      const lowStock = state.items.filter(i => i.stockQty <= 10);
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Procurement Overview</h1>
+            <p class="page-subtitle">Manage vendors, items, purchase orders, payments, and deliveries from one unified workspace.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-secondary" onclick="navigate('vendor-form')">+ Add Vendor</button>
+            <button class="btn btn-primary" onclick="navigate('po-create')">+ Create Purchase Order</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" onclick="navigate('vendors')">
+            <div class="kpi-top">
+              <span>Total Vendors</span>
+              <span class="kpi-icon" style="background:var(--primary-light);color:var(--primary);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val tabular">${state.vendors.length}</div>
+            <div class="kpi-meta">${activeVendors} active supplier${activeVendors === 1 ? '' : 's'}</div>
+          </div>
+
+          <div class="kpi-card" onclick="ui.orderStatus='ALL'; navigate('orders')">
+            <div class="kpi-top">
+              <span>Open Purchase Orders</span>
+              <span class="kpi-icon" style="background:var(--warning-bg);color:var(--warning);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val tabular">${openOrders}</div>
+            <div class="kpi-meta">of ${state.orders.length} total orders</div>
+          </div>
+
+          <div class="kpi-card" onclick="navigate('payments')">
+            <div class="kpi-top">
+              <span>Total Order Value</span>
+              <span class="kpi-icon" style="background:var(--success-bg);color:var(--success);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val tabular">${money(totalSpend)}</div>
+            <div class="kpi-meta">${money(state.payments.filter(p => p.paymentStatus === 'PAID').reduce((s, p) => s + Number(p.amount), 0))} paid so far</div>
+          </div>
+
+          <div class="kpi-card" onclick="navigate('deliveries')">
+            <div class="kpi-top">
+              <span>Pending Deliveries</span>
+              <span class="kpi-icon" style="background:var(--purple-bg);color:var(--purple);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val tabular">${pendingDeliveries}</div>
+            <div class="kpi-meta">${state.deliveries.length} tracked shipments</div>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Purchase Orders</h2>
+                <p class="card-subtitle">Click any row to view details or update order status</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="navigate('orders')">View all &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>PO ID</th><th>Vendor</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${recentOrders.map(o => {
+                    const v = getVendor(o.vendorId);
+                    return `
+                      <tr class="clickable" onclick="navigate('order-detail', { id: ${o.orderId} })">
+                        <td class="tabular"><strong>#${o.orderId}</strong></td>
+                        <td>${esc(v ? v.vendorName : 'Unassigned')}</td>
+                        <td class="tabular" style="color:var(--text-3);">${esc(o.createdAt)}</td>
+                        <td class="tabular"><strong>${money(o.totalAmount)}</strong></td>
+                        <td>${statusBadge(o.status)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Order Status Breakdown</h2>
+              </div>
+              <div class="card-body">
+                ${statusCounts.map(sc => `
+                  <div class="dist-row">
+                    <div class="dist-label">
+                      <span>${sc.status}</span>
+                      <span class="tabular" style="color:var(--text-3);">${sc.count}</span>
+                    </div>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width:${Math.round((sc.count / totalOrders) * 100)}%;background:${colors[sc.status]};"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Stock Alerts</h2>
+                <button class="btn btn-ghost btn-sm" onclick="navigate('items')">Catalog &rarr;</button>
+              </div>
+              <div class="card-body" style="padding:var(--sp-4) var(--sp-5);">
+                ${lowStock.length === 0 ? `<div style="color:var(--text-3);font-size:13px;">All items are well stocked.</div>` :
+                  lowStock.map((item, idx) => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;${idx < lowStock.length - 1 ? 'border-bottom:1px solid var(--border);' : ''}">
+                      <div>
+                        <div style="font-weight:600;font-size:13px;">${esc(item.itemName)}</div>
+                        <div style="font-size:12px;color:var(--text-3);">${item.stockQty} left in stock</div>
+                      </div>
+                      <button class="btn btn-secondary btn-sm" onclick="navigate('po-create', { itemId: ${item.itemId} })">Reorder</button>
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       SCREEN 02: VENDOR LIST
+       ===================================================================== */
+    function renderVendors() {
+      const q = ui.vendorSearch.trim().toLowerCase();
+      const filtered = state.vendors.filter(v => {
+        const matchQ = !q || [v.vendorName, v.email, v.productType, v.phone].some(f => String(f || '').toLowerCase().includes(q));
+        const matchS = ui.vendorStatus === 'ALL' || v.status === ui.vendorStatus;
+        return matchQ && matchS;
+      });
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Vendors</h1>
+            <p class="page-subtitle">Manage approved suppliers, contact details, and product categories.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" onclick="navigate('vendor-form')">+ Add Vendor</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filter-group">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="search-input" placeholder="Search vendor, email, category..." value="${esc(ui.vendorSearch)}" oninput="ui.vendorSearch=this.value; renderVendorsTableOnly();" />
+              </div>
+              <div class="tabs">
+                ${['ALL', 'ACTIVE', 'INACTIVE'].map(s => `<button class="tab ${ui.vendorStatus === s ? 'active' : ''}" onclick="ui.vendorStatus='${s}'; render()">${s === 'ALL' ? 'All' : s}</button>`).join('')}
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-3);" id="vendorResultCount">${filtered.length} vendor${filtered.length === 1 ? '' : 's'}</div>
+          </div>
+
+          <div class="table-wrap" id="vendorsTableWrap">
+            ${buildVendorsTable(filtered)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVendorsTableOnly() {
+      const q = ui.vendorSearch.trim().toLowerCase();
+      const filtered = state.vendors.filter(v => {
+        const matchQ = !q || [v.vendorName, v.email, v.productType, v.phone].some(f => String(f || '').toLowerCase().includes(q));
+        const matchS = ui.vendorStatus === 'ALL' || v.status === ui.vendorStatus;
+        return matchQ && matchS;
+      });
+      document.getElementById('vendorsTableWrap').innerHTML = buildVendorsTable(filtered);
+      document.getElementById('vendorResultCount').textContent = `${filtered.length} vendor${filtered.length === 1 ? '' : 's'}`;
+    }
+
+    function buildVendorsTable(rows) {
+      if (rows.length === 0) {
+        return `<div class="empty"><h3>No vendors found</h3><p>Try adjusting your search or add a new vendor.</p><button class="btn btn-primary btn-sm" onclick="navigate('vendor-form')">+ Add Vendor</button></div>`;
+      }
+      return `
+        <table>
+          <thead><tr><th>Vendor</th><th>Product Type</th><th>Contact</th><th>Orders</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+          <tbody>
+            ${rows.map(v => {
+              const ordCount = state.orders.filter(o => o.vendorId === v.vendorId).length;
+              return `
+                <tr>
+                  <td>
+                    <div class="entity-cell">
+                      <div class="avatar">${esc(initials(v.vendorName))}</div>
+                      <div>
+                        <strong>${esc(v.vendorName)}</strong>
+                        <span class="subtext">ID #${v.vendorId} · ${esc(v.address)}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge badge-neutral no-dot">${esc(v.productType)}</span></td>
+                  <td>
+                    <div>${esc(v.email)}</div>
+                    <span class="subtext tabular">${esc(v.phone)}</span>
+                  </td>
+                  <td class="tabular">
+                    <button class="btn btn-ghost btn-sm" onclick="ui.orderVendor='${v.vendorId}'; ui.orderStatus='ALL'; navigate('orders')">${ordCount} order${ordCount === 1 ? '' : 's'}</button>
+                  </td>
+                  <td>${statusBadge(v.status)}</td>
+                  <td>
+                    <div class="actions-cell">
+                      <button class="btn btn-secondary btn-sm" onclick="navigate('po-create', { vendorId: ${v.vendorId} })">+ PO</button>
+                      <button class="icon-btn" title="Edit vendor" onclick="navigate('vendor-form', { id: ${v.vendorId} })">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      </button>
+                      <button class="icon-btn del" title="Delete vendor" onclick="confirmDeleteVendor(${v.vendorId})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function confirmDeleteVendor(id) {
+      const v = getVendor(id);
+      if (!v) return;
+      openModal(`
+        <div class="modal-head"><h3>Delete Vendor</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <div class="modal-body">
+          <p style="margin:0;color:var(--text-2);">Remove <strong>${esc(v.vendorName)}</strong> from the vendor directory? Existing orders linked to this vendor will remain intact as historical records.</p>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-danger-solid" onclick="deleteVendor(${id})">Delete Vendor</button>
+        </div>
+      `);
+    }
+
+    function deleteVendor(id) {
+      state.vendors = state.vendors.filter(v => v.vendorId !== id);
+      saveState();
+      closeModal();
+      toast('Vendor deleted', 'danger');
+      render();
+    }
+
+    /* =====================================================================
+       SCREEN 03: VENDOR CREATION / EDIT SCREEN
+       ===================================================================== */
+    function renderVendorForm() {
+      const existing = ui.params.id ? getVendor(ui.params.id) : null;
+      const v = existing || { vendorName: '', email: '', phone: '', address: '', productType: 'Office Supplies', status: 'ACTIVE' };
+
+      return `
+        <div class="page-head">
+          <div>
+            <button class="btn btn-ghost btn-sm" style="margin-bottom:6px;padding-left:0;" onclick="navigate('vendors')">&larr; Back to Vendors</button>
+            <h1 class="page-title">${existing ? `Edit Vendor #${existing.vendorId}` : 'Create New Vendor'}</h1>
+            <p class="page-subtitle">Matches the <code>Vendor</code> backend entity (<code>POST /vendors</code>).</p>
+          </div>
+        </div>
+
+        <form onsubmit="submitVendorForm(event, ${existing ? existing.vendorId : 'null'})">
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Vendor Details</h2>
+              </div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="vName">Vendor Name <span class="req">*</span></label>
+                    <input class="input" id="vName" required placeholder="e.g., Horizon Electronics" value="${esc(v.vendorName)}" oninput="updateVendorPreview()" />
+                  </div>
+                  <div class="field">
+                    <label for="vType">Product Type <span class="req">*</span></label>
+                    <select class="select" id="vType" onchange="updateVendorPreview()">
+                      ${['Office Supplies', 'IT Hardware', 'Packaging', 'Furniture', 'Raw Materials', 'Services'].map(t => `<option ${v.productType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="vEmail">Email Address <span class="req">*</span></label>
+                    <input class="input" id="vEmail" type="email" required placeholder="vendor@company.com" value="${esc(v.email)}" oninput="updateVendorPreview()" />
+                  </div>
+                  <div class="field">
+                    <label for="vPhone">Phone Number <span class="req">*</span></label>
+                    <input class="input" id="vPhone" required placeholder="+91 98765 43210" value="${esc(v.phone)}" oninput="updateVendorPreview()" />
+                  </div>
+                  <div class="field full">
+                    <label for="vAddress">Business Address <span class="req">*</span></label>
+                    <textarea class="textarea" id="vAddress" required placeholder="Street address, city, postal code" oninput="updateVendorPreview()">${esc(v.address)}</textarea>
+                  </div>
+                  <div class="field">
+                    <label for="vStatus">Status</label>
+                    <select class="select" id="vStatus" onchange="updateVendorPreview()">
+                      <option value="ACTIVE" ${v.status === 'ACTIVE' ? 'selected' : ''}>ACTIVE</option>
+                      <option value="INACTIVE" ${v.status === 'INACTIVE' ? 'selected' : ''}>INACTIVE</option>
+                    </select>
+                    <span class="field-hint">Only active vendors are recommended for new POs.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-footer">
+                <button type="button" class="btn btn-secondary" onclick="navigate('vendors')">Cancel</button>
+                ${existing ? '' : `<button type="submit" class="btn btn-secondary" onclick="this.form.dataset.next='po'">Save &amp; Create PO &rarr;</button>`}
+                <button type="submit" class="btn btn-primary" onclick="this.form.dataset.next='list'">${existing ? 'Save Changes' : 'Create Vendor'}</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Live Card Preview</h2>
+                <p class="card-subtitle">How this vendor appears in the directory</p>
+              </div>
+              <div class="card-body" id="vendorPreviewCard"></div>
+            </div>
+          </div>
+        </form>
+      `;
+    }
+
+    function updateVendorPreview() {
+      const box = document.getElementById('vendorPreviewCard');
+      if (!box) return;
+      const name = document.getElementById('vName')?.value.trim() || 'Vendor Name';
+      const type = document.getElementById('vType')?.value || 'Category';
+      const email = document.getElementById('vEmail')?.value.trim() || 'vendor@example.com';
+      const phone = document.getElementById('vPhone')?.value.trim() || '+91 00000 00000';
+      const address = document.getElementById('vAddress')?.value.trim() || 'Business address will appear here';
+      const status = document.getElementById('vStatus')?.value || 'ACTIVE';
+
+      box.innerHTML = `
+        <div style="border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;background:var(--bg);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <div class="entity-cell">
+              <div class="avatar" style="width:42px;height:42px;font-size:14px;">${esc(initials(name))}</div>
+              <div>
+                <strong style="font-size:15px;">${esc(name)}</strong>
+                <span class="subtext">${esc(type)}</span>
+              </div>
+            </div>
+            ${statusBadge(status)}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-2);">
+            <div><strong style="color:var(--text);">Email:</strong> ${esc(email)}</div>
+            <div><strong style="color:var(--text);">Phone:</strong> ${esc(phone)}</div>
+            <div><strong style="color:var(--text);">Address:</strong> ${esc(address)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitVendorForm(e, editId) {
+      e.preventDefault();
+      const payload = {
+        vendorName: document.getElementById('vName').value.trim(),
+        productType: document.getElementById('vType').value,
+        email: document.getElementById('vEmail').value.trim(),
+        phone: document.getElementById('vPhone').value.trim(),
+        address: document.getElementById('vAddress').value.trim(),
+        status: document.getElementById('vStatus').value
+      };
+
+      if (editId) {
+        const idx = state.vendors.findIndex(v => v.vendorId === editId);
+        if (idx !== -1) state.vendors[idx] = { ...state.vendors[idx], ...payload };
+        saveState();
+        toast(`Updated vendor "${payload.vendorName}"`);
+        navigate('vendors');
+      } else {
+        const newId = state.nextIds.vendor++;
+        state.vendors.push({ vendorId: newId, ...payload });
+        saveState();
+        toast(`Added vendor "${payload.vendorName}"`);
+        if (e.target.dataset.next === 'po') {
+          navigate('po-create', { vendorId: newId });
+        } else {
+          navigate('vendors');
+        }
+      }
+    }
+
+    /* =====================================================================
+       SCREEN 04: ITEM LIST
+       ===================================================================== */
+    function renderItems() {
+      const q = ui.itemSearch.trim().toLowerCase();
+      const filtered = state.items.filter(item => {
+        const label = itemStockLabel(item.stockQty);
+        const matchQ = !q || [item.itemName, item.description].some(f => String(f || '').toLowerCase().includes(q));
+        const matchS = ui.itemStock === 'ALL' || label === ui.itemStock;
+        return matchQ && matchS;
+      });
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Item Catalog</h1>
+            <p class="page-subtitle">Track purchasable items, unit pricing, and available stock levels.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" onclick="openItemModal()">+ Add Item</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filter-group">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="search-input" placeholder="Search items..." value="${esc(ui.itemSearch)}" oninput="ui.itemSearch=this.value; renderItemsTableOnly();" />
+              </div>
+              <div class="tabs">
+                ${['ALL', 'IN STOCK', 'LOW STOCK', 'OUT OF STOCK'].map(s => `<button class="tab ${ui.itemStock === s ? 'active' : ''}" onclick="ui.itemStock='${s}'; render()">${s === 'ALL' ? 'All' : s}</button>`).join('')}
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-3);" id="itemCountLbl">${filtered.length} item${filtered.length === 1 ? '' : 's'}</div>
+          </div>
+          <div class="table-wrap" id="itemsTableWrap">${buildItemsTable(filtered)}</div>
+        </div>
+      `;
+    }
+
+    function renderItemsTableOnly() {
+      const q = ui.itemSearch.trim().toLowerCase();
+      const filtered = state.items.filter(item => {
+        const label = itemStockLabel(item.stockQty);
+        const matchQ = !q || [item.itemName, item.description].some(f => String(f || '').toLowerCase().includes(q));
+        const matchS = ui.itemStock === 'ALL' || label === ui.itemStock;
+        return matchQ && matchS;
+      });
+      document.getElementById('itemsTableWrap').innerHTML = buildItemsTable(filtered);
+      document.getElementById('itemCountLbl').textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
+    }
+
+    function buildItemsTable(rows) {
+      if (rows.length === 0) {
+        return `<div class="empty"><h3>No matching items</h3><p>Add a new item to populate your catalog.</p><button class="btn btn-primary btn-sm" onclick="openItemModal()">+ Add Item</button></div>`;
+      }
+      return `
+        <table>
+          <thead><tr><th>ID</th><th>Item</th><th>Unit Price</th><th>Stock Qty</th><th>Availability</th><th style="text-align:right;">Actions</th></tr></thead>
+          <tbody>
+            ${rows.map(item => `
+              <tr>
+                <td class="tabular" style="color:var(--text-3);">#${item.itemId}</td>
+                <td>
+                  <strong>${esc(item.itemName)}</strong>
+                  <span class="subtext">${esc(item.description)}</span>
+                </td>
+                <td class="tabular"><strong>${money(item.unitPrice)}</strong></td>
+                <td class="tabular">${item.stockQty} units</td>
+                <td>${statusBadge(itemStockLabel(item.stockQty))}</td>
+                <td>
+                  <div class="actions-cell">
+                    <button class="btn btn-secondary btn-sm" onclick="navigate('po-create', { itemId: ${item.itemId} })">Order</button>
+                    <button class="icon-btn" title="Edit item" onclick="openItemModal(${item.itemId})">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
+                    <button class="icon-btn del" title="Delete item" onclick="deleteItem(${item.itemId})">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openItemModal(editId = null) {
+      const it = editId ? getItem(editId) : { itemName: '', description: '', unitPrice: '', stockQty: 10 };
+      openModal(`
+        <div class="modal-head"><h3>${editId ? `Edit Item #${editId}` : 'Add Catalog Item'}</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitItemModal(event, ${editId || 'null'})">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label>Item Name <span class="req">*</span></label>
+                <input class="input" id="iName" required value="${esc(it.itemName)}" placeholder="e.g., Wireless Mouse" />
+              </div>
+              <div class="field full">
+                <label>Description</label>
+                <textarea class="textarea" id="iDesc" placeholder="Short specification or SKU details">${esc(it.description)}</textarea>
+              </div>
+              <div class="field">
+                <label>Unit Price (₹) <span class="req">*</span></label>
+                <input class="input tabular" id="iPrice" type="number" step="0.01" min="0" required value="${esc(it.unitPrice)}" />
+              </div>
+              <div class="field">
+                <label>Stock Quantity <span class="req">*</span></label>
+                <input class="input tabular" id="iStock" type="number" min="0" required value="${esc(it.stockQty)}" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">${editId ? 'Save Changes' : 'Add Item'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitItemModal(e, editId) {
+      e.preventDefault();
+      const payload = {
+        itemName: document.getElementById('iName').value.trim(),
+        description: document.getElementById('iDesc').value.trim(),
+        unitPrice: Number(document.getElementById('iPrice').value),
+        stockQty: parseInt(document.getElementById('iStock').value, 10) || 0
+      };
+      if (editId) {
+        const idx = state.items.findIndex(i => i.itemId === editId);
+        if (idx !== -1) state.items[idx] = { ...state.items[idx], ...payload };
+        toast(`Updated "${payload.itemName}"`);
+      } else {
+        state.items.push({ itemId: state.nextIds.item++, ...payload });
+        toast(`Added "${payload.itemName}" to catalog`);
+      }
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function deleteItem(id) {
+      const it = getItem(id);
+      if (!it) return;
+      state.items = state.items.filter(i => i.itemId !== id);
+      saveState();
+      toast(`Removed "${it.itemName}"`, 'danger');
+      render();
+    }
+
+    /* =====================================================================
+       SCREEN 05: PURCHASE ORDER CREATION
+       ===================================================================== */
+    function renderPoCreate() {
+      const lineTotal = ui.poDraftLines.reduce((sum, l) => {
+        const item = getItem(l.itemId);
+        return sum + (item ? item.unitPrice * Number(l.quantity || 0) : 0);
+      }, 0);
+
+      const selectedVendor = getVendor(ui.poDraftVendor);
+
+      return `
+        <div class="page-head">
+          <div>
+            <button class="btn btn-ghost btn-sm" style="margin-bottom:6px;padding-left:0;" onclick="navigate('orders')">&larr; Back to Orders</button>
+            <h1 class="page-title">Create Purchase Order</h1>
+            <p class="page-subtitle">Select a vendor, add catalog line items, and submit to generate an order.</p>
+          </div>
+        </div>
+
+        <form onsubmit="submitPoForm(event)">
+          <div class="grid-asymmetric">
+            <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">1. Vendor &amp; Order Info</h2>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="navigate('vendor-form')">+ New Vendor</button>
+                </div>
+                <div class="card-body">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Select Vendor <span class="req">*</span></label>
+                      <select class="select" required onchange="ui.poDraftVendor=this.value; render();">
+                        <option value="">Choose a vendor...</option>
+                        ${state.vendors.map(v => `<option value="${v.vendorId}" ${String(v.vendorId) === String(ui.poDraftVendor) ? 'selected' : ''}>${esc(v.vendorName)} (${v.status})</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Initial Status</label>
+                      <select class="select" onchange="ui.poDraftStatus=this.value;">
+                        <option value="PENDING" ${ui.poDraftStatus === 'PENDING' ? 'selected' : ''}>PENDING</option>
+                        <option value="APPROVED" ${ui.poDraftStatus === 'APPROVED' ? 'selected' : ''}>APPROVED</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">2. Order Line Items</h2>
+                    <p class="card-subtitle">Total amount calculates automatically from item unit prices</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="addPoLine()">+ Add Line Item</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Item</th><th style="width:110px;">Qty</th><th style="width:130px;">Unit Price</th><th style="width:130px;">Subtotal</th><th style="width:52px;"></th></tr></thead>
+                    <tbody>
+                      ${ui.poDraftLines.length === 0 ? `<tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px;">No items added yet. Click "+ Add Line Item".</td></tr>` :
+                        ui.poDraftLines.map((line, idx) => {
+                          const it = getItem(line.itemId);
+                          const sub = it ? it.unitPrice * Number(line.quantity || 0) : 0;
+                          return `
+                            <tr>
+                              <td>
+                                <select class="select" onchange="updatePoLine(${idx}, 'itemId', this.value)">
+                                  ${state.items.map(i => `<option value="${i.itemId}" ${Number(i.itemId) === Number(line.itemId) ? 'selected' : ''}>${esc(i.itemName)} — ${money(i.unitPrice)}</option>`).join('')}
+                                </select>
+                              </td>
+                              <td>
+                                <input class="input tabular" type="number" min="1" value="${line.quantity}" oninput="updatePoLine(${idx}, 'quantity', this.value)" />
+                              </td>
+                              <td class="tabular" style="color:var(--text-2);">${money(it ? it.unitPrice : 0)}</td>
+                              <td class="tabular"><strong>${money(sub)}</strong></td>
+                              <td>
+                                <button type="button" class="icon-btn del" onclick="removePoLine(${idx})" title="Remove">✕</button>
+                              </td>
+                            </tr>
+                          `;
+                        }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Summary Sidebar -->
+            <div class="card" style="position:sticky;top:84px;">
+              <div class="card-header">
+                <h2 class="card-title">Order Summary</h2>
+              </div>
+              <div class="card-body">
+                <div style="padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--border);">
+                  <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);margin-bottom:4px;">Vendor</div>
+                  ${selectedVendor ? `<strong>${esc(selectedVendor.vendorName)}</strong><span class="subtext">${esc(selectedVendor.email)}</span>` : `<span style="color:var(--text-3);">No vendor selected</span>`}
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+                  <span style="color:var(--text-2);">Line items</span>
+                  <span class="tabular" style="font-weight:600;">${ui.poDraftLines.length}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:14px;">
+                  <span style="color:var(--text-2);">Total units</span>
+                  <span class="tabular" style="font-weight:600;">${ui.poDraftLines.reduce((s, l) => s + Number(l.quantity || 0), 0)}</span>
+                </div>
+                <div style="border-top:1px dashed var(--border-strong);padding-top:14px;display:flex;justify-content:space-between;align-items:baseline;">
+                  <span style="font-weight:600;">Order Total</span>
+                  <span class="tabular" style="font-size:22px;font-weight:800;color:var(--primary);">${money(lineTotal)}</span>
+                </div>
+              </div>
+              <div class="form-footer" style="flex-direction:column;align-items:stretch;">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Submit Purchase Order</button>
+                <button type="button" class="btn btn-secondary" style="width:100%;" onclick="navigate('orders')">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      `;
+    }
+
+    function addPoLine() {
+      if (state.items.length === 0) {
+        toast('Add an item to the catalog first', 'danger');
+        return;
+      }
+      ui.poDraftLines.push({ itemId: state.items[0].itemId, quantity: 1 });
+      render();
+    }
+
+    function updatePoLine(idx, field, val) {
+      if (!ui.poDraftLines[idx]) return;
+      ui.poDraftLines[idx][field] = field === 'quantity' ? Math.max(1, parseInt(val, 10) || 1) : Number(val);
+      render();
+    }
+
+    function removePoLine(idx) {
+      ui.poDraftLines.splice(idx, 1);
+      render();
+    }
+
+    function submitPoForm(e) {
+      e.preventDefault();
+      if (!ui.poDraftVendor) {
+        toast('Please select a vendor', 'danger');
+        return;
+      }
+      if (ui.poDraftLines.length === 0) {
+        toast('Add at least one line item', 'danger');
+        return;
+      }
+      const total = ui.poDraftLines.reduce((sum, l) => {
+        const item = getItem(l.itemId);
+        return sum + (item ? item.unitPrice * Number(l.quantity || 0) : 0);
+      }, 0);
+
+      const newOrderId = state.nextIds.order++;
+      state.orders.push({
+        orderId: newOrderId,
+        vendorId: Number(ui.poDraftVendor),
+        status: ui.poDraftStatus,
+        totalAmount: total,
+        createdAt: todayStr(),
+        history: [{ status: ui.poDraftStatus, note: 'Purchase order created via prototype', time: nowStamp() }]
+      });
+
+      ui.poDraftLines.forEach(l => {
+        const item = getItem(l.itemId);
+        state.orderItems.push({
+          orderItemId: state.nextIds.orderItem++,
+          orderId: newOrderId,
+          itemId: Number(l.itemId),
+          quantity: Number(l.quantity || 1),
+          price: item ? item.unitPrice : 0
+        });
+      });
+
+      saveState();
+      toast(`Created Purchase Order #${newOrderId}`);
+      navigate('order-detail', { id: newOrderId });
+    }
+
+    /* =====================================================================
+       SCREEN 06: ORDER LIST
+       ===================================================================== */
+    function renderOrders() {
+      const q = ui.orderSearch.trim().toLowerCase();
+      const filtered = state.orders
+        .filter(o => {
+          const v = getVendor(o.vendorId);
+          const matchS = ui.orderStatus === 'ALL' || o.status === ui.orderStatus;
+          const matchV = ui.orderVendor === 'ALL' || String(o.vendorId) === String(ui.orderVendor);
+          const matchQ = !q || String(o.orderId).includes(q) || (v && v.vendorName.toLowerCase().includes(q));
+          return matchS && matchV && matchQ;
+        })
+        .sort((a, b) => b.orderId - a.orderId);
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Purchase Orders</h1>
+            <p class="page-subtitle">Filter, track, and manage orders across the full procurement lifecycle.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" onclick="navigate('po-create')">+ Create Purchase Order</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filter-group">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input class="search-input" placeholder="Search PO # or vendor..." value="${esc(ui.orderSearch)}" oninput="ui.orderSearch=this.value; renderOrdersTableOnly();" />
+              </div>
+              <select class="select" style="width:190px;height:36px;" onchange="ui.orderVendor=this.value; render();">
+                <option value="ALL">All Vendors</option>
+                ${state.vendors.map(v => `<option value="${v.vendorId}" ${String(ui.orderVendor) === String(v.vendorId) ? 'selected' : ''}>${esc(v.vendorName)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="tabs">
+              ${['ALL', 'PENDING', 'APPROVED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map(s => `<button class="tab ${ui.orderStatus === s ? 'active' : ''}" onclick="ui.orderStatus='${s}'; render()">${s === 'ALL' ? 'All' : s}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="table-wrap" id="ordersTableWrap">${buildOrdersTable(filtered)}</div>
+        </div>
+      `;
+    }
+
+    function renderOrdersTableOnly() {
+      const q = ui.orderSearch.trim().toLowerCase();
+      const filtered = state.orders
+        .filter(o => {
+          const v = getVendor(o.vendorId);
+          const matchS = ui.orderStatus === 'ALL' || o.status === ui.orderStatus;
+          const matchV = ui.orderVendor === 'ALL' || String(o.vendorId) === String(ui.orderVendor);
+          const matchQ = !q || String(o.orderId).includes(q) || (v && v.vendorName.toLowerCase().includes(q));
+          return matchS && matchV && matchQ;
+        })
+        .sort((a, b) => b.orderId - a.orderId);
+      document.getElementById('ordersTableWrap').innerHTML = buildOrdersTable(filtered);
+    }
+
+    function buildOrdersTable(rows) {
+      if (rows.length === 0) {
+        return `<div class="empty"><h3>No purchase orders match</h3><p>Clear your filters or create a new purchase order.</p><button class="btn btn-primary btn-sm" onclick="navigate('po-create')">+ Create PO</button></div>`;
+      }
+      return `
+        <table>
+          <thead><tr><th>PO ID</th><th>Vendor</th><th>Items</th><th>Order Date</th><th>Total Amount</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+          <tbody>
+            ${rows.map(o => {
+              const v = getVendor(o.vendorId);
+              const lines = state.orderItems.filter(oi => oi.orderId === o.orderId).length;
+              return `
+                <tr class="clickable" onclick="navigate('order-detail', { id: ${o.orderId} })">
+                  <td class="tabular"><strong>#${o.orderId}</strong></td>
+                  <td>${v ? `<strong>${esc(v.vendorName)}</strong><span class="subtext">${esc(v.productType)}</span>` : '<span style="color:var(--text-3);">Removed vendor</span>'}</td>
+                  <td class="tabular">${lines} item${lines === 1 ? '' : 's'}</td>
+                  <td class="tabular" style="color:var(--text-2);">${esc(o.createdAt)}</td>
+                  <td class="tabular"><strong>${money(o.totalAmount)}</strong></td>
+                  <td>${statusBadge(o.status)}</td>
+                  <td style="text-align:right;">
+                    <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); navigate('order-detail', { id: ${o.orderId} })">View &rarr;</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /* =====================================================================
+       SCREEN 07: ORDER DETAILS & INTERACTIVE STATUS STEPPER
+       ===================================================================== */
+    function renderOrderDetail() {
+      const o = getOrder(ui.params.id);
+      if (!o) {
+        return `<div class="card"><div class="empty"><h3>Order not found</h3><p>It may have been deleted.</p><button class="btn btn-primary" onclick="navigate('orders')">Back to Orders</button></div></div>`;
+      }
+      const v = getVendor(o.vendorId);
+      const lines = state.orderItems.filter(oi => oi.orderId === o.orderId);
+      const payments = state.payments.filter(p => p.orderId === o.orderId);
+      const deliveries = state.deliveries.filter(d => d.orderId === o.orderId);
+      const paidTotal = payments.filter(p => p.paymentStatus === 'PAID').reduce((s, p) => s + Number(p.amount), 0);
+
+      const flow = ['PENDING', 'APPROVED', 'SHIPPED', 'DELIVERED'];
+      const currIdx = flow.indexOf(o.status);
+      const nextStatus = currIdx >= 0 && currIdx < flow.length - 1 ? flow[currIdx + 1] : null;
+
+      return `
+        <div class="page-head">
+          <div>
+            <button class="btn btn-ghost btn-sm" style="margin-bottom:6px;padding-left:0;" onclick="navigate('orders')">&larr; Back to Purchase Orders</button>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <h1 class="page-title tabular">Purchase Order #${o.orderId}</h1>
+              ${statusBadge(o.status)}
+            </div>
+            <p class="page-subtitle">Created on ${esc(o.createdAt)} · Click any workflow step or use the status selector to update live.</p>
+          </div>
+          <div class="head-actions">
+            <select class="select" style="width:160px;" onchange="updateOrderStatus(${o.orderId}, this.value)">
+              ${['PENDING', 'APPROVED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            ${nextStatus ? `<button class="btn btn-primary" onclick="updateOrderStatus(${o.orderId}, '${nextStatus}')">Mark ${nextStatus} &rarr;</button>` : ''}
+            <button class="btn btn-danger" onclick="confirmDeleteOrder(${o.orderId})">Delete</button>
+          </div>
+        </div>
+
+        <!-- Lifecycle Stepper -->
+        <div class="card" style="margin-bottom:var(--sp-6);">
+          <div class="card-body">
+            <div class="stepper">
+              ${flow.map((st, idx) => {
+                const cls = o.status === 'CANCELLED' ? '' : idx < currIdx ? 'done' : idx === currIdx ? 'current' : '';
+                const sub = idx === 0 ? 'Order drafted' : idx === 1 ? 'Finance cleared' : idx === 2 ? 'In transit' : 'Received';
+                return `
+                  <div class="step ${cls}" onclick="updateOrderStatus(${o.orderId}, '${st}')">
+                    <div class="step-num">${cls === 'done' ? '✓' : idx + 1}</div>
+                    <div><strong>${st}</strong><span>${sub}</span></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            ${o.status === 'CANCELLED' ? `<div style="margin-top:12px;padding:10px 14px;border-radius:var(--r-md);background:var(--danger-bg);color:var(--danger-text);font-size:13px;font-weight:500;">This order is marked CANCELLED. Select any step above to reopen it.</div>` : ''}
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Order Line Items</h2>
+                <span class="badge badge-neutral no-dot tabular">${lines.length} line${lines.length === 1 ? '' : 's'}</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th style="text-align:right;">Line Total</th></tr></thead>
+                  <tbody>
+                    ${lines.length === 0 ? `<tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:24px;">No line items recorded.</td></tr>` :
+                      lines.map(l => {
+                        const it = getItem(l.itemId);
+                        return `
+                          <tr>
+                            <td><strong>${esc(it ? it.itemName : `Item #${l.itemId}`)}</strong><span class="subtext">${esc(it ? it.description : '')}</span></td>
+                            <td class="tabular">${l.quantity}</td>
+                            <td class="tabular">${money(l.price)}</td>
+                            <td class="tabular" style="text-align:right;"><strong>${money(l.price * l.quantity)}</strong></td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    <tr style="background:var(--bg);">
+                      <td colspan="3" style="text-align:right;font-weight:700;">Total Amount</td>
+                      <td class="tabular" style="text-align:right;font-size:16px;font-weight:800;color:var(--primary);">${money(o.totalAmount)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Activity Timeline</h2>
+              </div>
+              <div class="card-body">
+                <div class="timeline">
+                  ${[...(o.history || [])].reverse().map(h => `
+                    <div class="tl-item">
+                      <div class="tl-dot"></div>
+                      <div>
+                        <strong>${esc(h.status)}</strong> — <span style="color:var(--text-2);">${esc(h.note)}</span>
+                        <div style="font-size:11.5px;color:var(--text-3);" class="tabular">${esc(h.time)}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Vendor Information</h2></div>
+              <div class="card-body">
+                ${v ? `
+                  <div class="entity-cell" style="margin-bottom:14px;">
+                    <div class="avatar">${esc(initials(v.vendorName))}</div>
+                    <div>
+                      <strong>${esc(v.vendorName)}</strong>
+                      <span class="subtext">${esc(v.productType)}</span>
+                    </div>
+                  </div>
+                  <div style="font-size:13px;color:var(--text-2);display:flex;flex-direction:column;gap:5px;">
+                    <div>${esc(v.email)}</div>
+                    <div class="tabular">${esc(v.phone)}</div>
+                    <div>${esc(v.address)}</div>
+                  </div>
+                ` : `<div style="color:var(--text-3);">Vendor record was deleted.</div>`}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Payments</h2>
+                <button class="btn btn-secondary btn-sm" onclick="openPaymentModal(${o.orderId}, ${Math.max(0, o.totalAmount - paidTotal)})">+ Record</button>
+              </div>
+              <div class="card-body" style="padding:var(--sp-4) var(--sp-5);">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;">
+                  <span style="color:var(--text-2);">Paid / Total</span>
+                  <span class="tabular" style="font-weight:700;">${money(paidTotal)} / ${money(o.totalAmount)}</span>
+                </div>
+                ${payments.length === 0 ? `<div style="font-size:13px;color:var(--text-3);">No payments logged yet.</div>` :
+                  payments.map(p => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);">
+                      <div><strong class="tabular">${money(p.amount)}</strong><span class="subtext">${esc(p.paymentMethod)} · ${esc(p.date)}</span></div>
+                      ${statusBadge(p.paymentStatus)}
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Deliveries</h2>
+                <button class="btn btn-secondary btn-sm" onclick="openDeliveryModal(${o.orderId})">+ Log</button>
+              </div>
+              <div class="card-body" style="padding:var(--sp-4) var(--sp-5);">
+                ${deliveries.length === 0 ? `<div style="font-size:13px;color:var(--text-3);">No delivery scheduled yet.</div>` :
+                  deliveries.map(d => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);">
+                      <div><strong class="tabular">${esc(d.reference)}</strong><span class="subtext">${esc(d.date)}</span></div>
+                      ${statusBadge(d.deliveryStatus)}
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const o = getOrder(orderId);
+      if (!o || o.status === newStatus) return;
+      o.status = newStatus;
+      o.history = o.history || [];
+      o.history.push({ status: newStatus, note: `Status updated via PUT /orders/${orderId}/status`, time: nowStamp() });
+      saveState();
+      toast(`Order #${orderId} updated to ${newStatus}`, 'info');
+      render();
+    }
+
+    function confirmDeleteOrder(id) {
+      openModal(`
+        <div class="modal-head"><h3>Delete Order #${id}</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <div class="modal-body"><p style="margin:0;color:var(--text-2);">Delete this purchase order and its line items from the prototype?</p></div>
+        <div class="modal-foot">
+          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-danger-solid" onclick="deleteOrder(${id})">Delete Order</button>
+        </div>
+      `);
+    }
+
+    function deleteOrder(id) {
+      state.orders = state.orders.filter(o => o.orderId !== id);
+      state.orderItems = state.orderItems.filter(oi => oi.orderId !== id);
+      saveState();
+      closeModal();
+      toast(`Order #${id} deleted`, 'danger');
+      navigate('orders');
+    }
+
+    /* =====================================================================
+       SCREEN 08: PAYMENTS
+       ===================================================================== */
+    function renderPayments() {
+      const paid = state.payments.filter(p => p.paymentStatus === 'PAID').reduce((s, p) => s + Number(p.amount), 0);
+      const pending = state.payments.filter(p => p.paymentStatus === 'PENDING').reduce((s, p) => s + Number(p.amount), 0);
+      const filtered = state.payments
+        .filter(p => ui.paymentFilter === 'ALL' || p.paymentStatus === ui.paymentFilter)
+        .sort((a, b) => b.paymentId - a.paymentId);
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Payments</h1>
+            <p class="page-subtitle">Record vendor settlements and monitor paid vs. pending amounts (<code>/payments</code>).</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" onclick="openPaymentModal()">+ Record Payment</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid cols-3">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Total Paid</span><span class="kpi-icon" style="background:var(--success-bg);color:var(--success);">✓</span></div>
+            <div class="kpi-val tabular">${money(paid)}</div>
+            <div class="kpi-meta">Cleared transactions</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Pending Settlement</span><span class="kpi-icon" style="background:var(--warning-bg);color:var(--warning);">◷</span></div>
+            <div class="kpi-val tabular">${money(pending)}</div>
+            <div class="kpi-meta">Awaiting confirmation</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Transactions</span><span class="kpi-icon" style="background:var(--primary-light);color:var(--primary);">#</span></div>
+            <div class="kpi-val tabular">${state.payments.length}</div>
+            <div class="kpi-meta">All payment records</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="tabs">
+              ${['ALL', 'PAID', 'PENDING', 'FAILED'].map(s => `<button class="tab ${ui.paymentFilter === s ? 'active' : ''}" onclick="ui.paymentFilter='${s}'; render()">${s === 'ALL' ? 'All' : s}</button>`).join('')}
+            </div>
+            <span style="font-size:12.5px;color:var(--text-3);">${filtered.length} record${filtered.length === 1 ? '' : 's'}</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Payment ID</th><th>Linked PO</th><th>Method</th><th>Date</th><th>Amount</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody>
+                ${filtered.length === 0 ? `<tr><td colspan="7"><div class="empty"><h3>No payments yet</h3><button class="btn btn-primary btn-sm" onclick="openPaymentModal()">+ Record Payment</button></div></td></tr>` :
+                  filtered.map(p => `
+                    <tr>
+                      <td class="tabular"><strong>#PAY-${p.paymentId}</strong></td>
+                      <td class="tabular">${p.orderId ? `<a href="javascript:void(0)" onclick="navigate('order-detail', { id: ${p.orderId} })">PO #${p.orderId}</a>` : '—'}</td>
+                      <td>${esc(p.paymentMethod)}</td>
+                      <td class="tabular" style="color:var(--text-3);">${esc(p.date)}</td>
+                      <td class="tabular"><strong>${money(p.amount)}</strong></td>
+                      <td>${statusBadge(p.paymentStatus)}</td>
+                      <td style="text-align:right;">
+                        ${p.paymentStatus === 'PENDING' ? `<button class="btn btn-secondary btn-sm" onclick="markPaymentPaid(${p.paymentId})">Mark Paid</button>` : `<span style="font-size:12px;color:var(--text-3);">Settled</span>`}
+                      </td>
+                    </tr>
+                  `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPaymentModal(defaultOrderId = '', defaultAmount = '') {
+      openModal(`
+        <div class="modal-head"><h3>Record Payment</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitPaymentModal(event)">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label>Link to Purchase Order</label>
+                <select class="select" id="pOrder" onchange="const o=getOrder(this.value); if(o && !document.getElementById('pAmt').value) document.getElementById('pAmt').value=o.totalAmount;">
+                  <option value="">Standalone / Unlinked</option>
+                  ${state.orders.map(o => `<option value="${o.orderId}" ${String(o.orderId) === String(defaultOrderId) ? 'selected' : ''}>PO #${o.orderId} — ${money(o.totalAmount)} (${o.status})</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Amount (₹) <span class="req">*</span></label>
+                <input class="input tabular" id="pAmt" type="number" step="0.01" min="1" required value="${esc(defaultAmount)}" placeholder="0.00" />
+              </div>
+              <div class="field">
+                <label>Payment Method</label>
+                <select class="select" id="pMethod">
+                  <option>UPI</option>
+                  <option selected>Bank Transfer</option>
+                  <option>Corporate Card</option>
+                  <option>Cheque</option>
+                  <option>Cash</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label>Payment Status</label>
+                <select class="select" id="pStatus">
+                  <option value="PAID">PAID</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="FAILED">FAILED</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Payment</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitPaymentModal(e) {
+      e.preventDefault();
+      const orderVal = document.getElementById('pOrder').value;
+      const payment = {
+        paymentId: state.nextIds.payment++,
+        orderId: orderVal ? Number(orderVal) : null,
+        amount: Number(document.getElementById('pAmt').value),
+        paymentMethod: document.getElementById('pMethod').value,
+        paymentStatus: document.getElementById('pStatus').value,
+        date: todayStr()
+      };
+      state.payments.push(payment);
+      saveState();
+      closeModal();
+      toast(`Payment ${money(payment.amount)} recorded`);
+      render();
+    }
+
+    function markPaymentPaid(id) {
+      const p = state.payments.find(x => x.paymentId === id);
+      if (p) { p.paymentStatus = 'PAID'; saveState(); toast(`Payment #PAY-${id} marked PAID`); render(); }
+    }
+
+    /* =====================================================================
+       SCREEN 09: DELIVERIES
+       ===================================================================== */
+    function renderDeliveries() {
+      const inTransit = state.deliveries.filter(d => d.deliveryStatus === 'IN TRANSIT').length;
+      const scheduled = state.deliveries.filter(d => d.deliveryStatus === 'SCHEDULED').length;
+      const delivered = state.deliveries.filter(d => d.deliveryStatus === 'DELIVERED').length;
+      const filtered = state.deliveries
+        .filter(d => ui.deliveryFilter === 'ALL' || d.deliveryStatus === ui.deliveryFilter)
+        .sort((a, b) => b.deliveryId - a.deliveryId);
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Deliveries</h1>
+            <p class="page-subtitle">Track incoming shipments and update fulfillment status (<code>/deliveries</code>).</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" onclick="openDeliveryModal()">+ Log Delivery</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid cols-3">
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Scheduled</span><span class="kpi-icon" style="background:var(--warning-bg);color:var(--warning);">◷</span></div>
+            <div class="kpi-val tabular">${scheduled}</div>
+            <div class="kpi-meta">Upcoming arrivals</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>In Transit</span><span class="kpi-icon" style="background:var(--purple-bg);color:var(--purple);">⇢</span></div>
+            <div class="kpi-val tabular">${inTransit}</div>
+            <div class="kpi-meta">Currently on the way</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span>Delivered</span><span class="kpi-icon" style="background:var(--success-bg);color:var(--success);">✓</span></div>
+            <div class="kpi-val tabular">${delivered}</div>
+            <div class="kpi-meta">Received at warehouse</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="tabs">
+              ${['ALL', 'SCHEDULED', 'IN TRANSIT', 'DELIVERED'].map(s => `<button class="tab ${ui.deliveryFilter === s ? 'active' : ''}" onclick="ui.deliveryFilter='${s}'; render()">${s === 'ALL' ? 'All' : s}</button>`).join('')}
+            </div>
+            <span style="font-size:12.5px;color:var(--text-3);">${filtered.length} shipment${filtered.length === 1 ? '' : 's'}</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Delivery ID</th><th>Reference</th><th>Linked PO</th><th>Vendor</th><th>Date</th><th>Status</th><th style="text-align:right;">Update</th></tr></thead>
+              <tbody>
+                ${filtered.length === 0 ? `<tr><td colspan="7"><div class="empty"><h3>No deliveries tracked</h3><button class="btn btn-primary btn-sm" onclick="openDeliveryModal()">+ Log Delivery</button></div></td></tr>` :
+                  filtered.map(d => {
+                    const o = d.orderId ? getOrder(d.orderId) : null;
+                    const v = o ? getVendor(o.vendorId) : null;
+                    return `
+                      <tr>
+                        <td class="tabular"><strong>#DLV-${d.deliveryId}</strong></td>
+                        <td class="tabular">${esc(d.reference)}</td>
+                        <td class="tabular">${d.orderId ? `<a href="javascript:void(0)" onclick="navigate('order-detail', { id: ${d.orderId} })">PO #${d.orderId}</a>` : '—'}</td>
+                        <td>${esc(v ? v.vendorName : '—')}</td>
+                        <td class="tabular" style="color:var(--text-3);">${esc(d.date)}</td>
+                        <td>${statusBadge(d.deliveryStatus)}</td>
+                        <td style="text-align:right;">
+                          <select class="select" style="width:140px;height:32px;font-size:12px;" onchange="updateDeliveryStatus(${d.deliveryId}, this.value)">
+                            ${['SCHEDULED', 'IN TRANSIT', 'DELIVERED'].map(st => `<option value="${st}" ${d.deliveryStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                          </select>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDeliveryModal(defaultOrderId = '') {
+      openModal(`
+        <div class="modal-head"><h3>Log Delivery</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <form onsubmit="submitDeliveryModal(event)">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label>Link to Purchase Order</label>
+                <select class="select" id="dOrder">
+                  <option value="">Standalone / Unlinked</option>
+                  ${state.orders.map(o => `<option value="${o.orderId}" ${String(o.orderId) === String(defaultOrderId) ? 'selected' : ''}>PO #${o.orderId} — ${o.status}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Tracking / Reference <span class="req">*</span></label>
+                <input class="input" id="dRef" required placeholder="e.g., TRK-90231" value="TRK-${Math.floor(10000 + Math.random() * 89999)}" />
+              </div>
+              <div class="field">
+                <label>Delivery Status</label>
+                <select class="select" id="dStatus">
+                  <option value="SCHEDULED">SCHEDULED</option>
+                  <option value="IN TRANSIT">IN TRANSIT</option>
+                  <option value="DELIVERED">DELIVERED</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Delivery</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitDeliveryModal(e) {
+      e.preventDefault();
+      const orderVal = document.getElementById('dOrder').value;
+      state.deliveries.push({
+        deliveryId: state.nextIds.delivery++,
+        orderId: orderVal ? Number(orderVal) : null,
+        reference: document.getElementById('dRef').value.trim(),
+        deliveryStatus: document.getElementById('dStatus').value,
+        date: todayStr()
+      });
+      saveState();
+      closeModal();
+      toast('Delivery logged');
+      render();
+    }
+
+    function updateDeliveryStatus(id, status) {
+      const d = state.deliveries.find(x => x.deliveryId === id);
+      if (!d) return;
+      d.deliveryStatus = status;
+      if (status === 'DELIVERED' && d.orderId) {
+        const o = getOrder(d.orderId);
+        if (o && o.status !== 'DELIVERED') {
+          o.status = 'DELIVERED';
+          o.history = o.history || [];
+          o.history.push({ status: 'DELIVERED', note: `Auto-synced from delivery #DLV-${id}`, time: nowStamp() });
+        }
+      }
+      saveState();
+      toast(`Delivery #DLV-${id} marked ${status}`, 'info');
+      render();
+    }
+
+    /* =====================================================================
+       USER FLOW MAP (Interactive — Click any screen node to jump live)
+       ===================================================================== */
+    function renderUserFlow() {
+      const sampleOrderId = state.orders[0]?.orderId || 1001;
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Connected User Flow Map</h1>
+            <p class="page-subtitle">Click any screen node below to jump straight to that interactive high-fidelity screen.</p>
+          </div>
+          <div class="head-actions">
+            <a class="btn btn-secondary" href="wireframes.html">View Low-Fi Wireframes &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body flow-wrap">
+            <svg class="flow-svg" viewBox="0 0 1120 340" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                </marker>
+                <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e40af"/>
+                </marker>
+              </defs>
+
+              <path d="M 165 150 L 235 76" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 165 170 L 235 170" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 165 190 L 235 264" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 390 72 L 470 72" stroke="#1e40af" stroke-width="1.8" fill="none" marker-end="url(#arrP)"/>
+              <path d="M 390 94 C 430 130, 440 162, 470 162" stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+              <path d="M 390 170 L 470 170" stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+              <path d="M 390 256 C 435 235, 440 185, 470 185" stroke="#1e40af" stroke-width="1.8" fill="none" marker-end="url(#arrP)"/>
+              <path d="M 635 170 L 705 170" stroke="#1e40af" stroke-width="2" fill="none" marker-end="url(#arrP)"/>
+              <path d="M 390 276 L 705 276 L 758 208" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 865 152 L 935 84" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+              <path d="M 865 188 L 935 256" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+
+              <g class="flow-box" onclick="navigate('dashboard')">
+                <rect x="20" y="138" width="145" height="64" rx="10" fill="#0f172a" stroke="#0f172a" stroke-width="1.5"/>
+                <text x="92" y="164" text-anchor="middle" font-family="Inter" font-size="10" fill="#94a3b8" font-weight="600">ENTRY HUB</text>
+                <text x="92" y="183" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#fff" font-weight="700">Dashboard</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('vendors')">
+                <rect x="235" y="42" width="155" height="60" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="312" y="65" text-anchor="middle" font-family="Inter" font-size="10" fill="#64748b" font-weight="600">DIRECTORY</text>
+                <text x="312" y="84" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#0f172a" font-weight="700">Vendor List</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('vendor-form')">
+                <rect x="472" y="42" width="163" height="60" rx="10" fill="#fff" stroke="#bfdbfe" stroke-width="1.8"/>
+                <text x="553" y="65" text-anchor="middle" font-family="Inter" font-size="10" fill="#1e40af" font-weight="600">CREATE / EDIT</text>
+                <text x="553" y="84" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#0f172a" font-weight="700">Add Vendor</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('items')">
+                <rect x="235" y="140" width="155" height="60" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="312" y="163" text-anchor="middle" font-family="Inter" font-size="10" fill="#64748b" font-weight="600">CATALOG</text>
+                <text x="312" y="182" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#0f172a" font-weight="700">Item List</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('po-create')">
+                <rect x="472" y="138" width="163" height="64" rx="10" fill="#eff6ff" stroke="#1e40af" stroke-width="1.8"/>
+                <text x="553" y="163" text-anchor="middle" font-family="Inter" font-size="10" fill="#1e40af" font-weight="600">TRANSACTION</text>
+                <text x="553" y="183" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#1e40af" font-weight="700">PO Creation</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('orders')">
+                <rect x="235" y="240" width="155" height="60" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="312" y="263" text-anchor="middle" font-family="Inter" font-size="10" fill="#64748b" font-weight="600">TRACKING</text>
+                <text x="312" y="282" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#0f172a" font-weight="700">Order List</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('order-detail', { id: ${sampleOrderId} })">
+                <rect x="708" y="138" width="157" height="66" rx="10" fill="#fff" stroke="#1e40af" stroke-width="1.8"/>
+                <text x="786" y="162" text-anchor="middle" font-family="Inter" font-size="10" fill="#1e40af" font-weight="600">LIFECYCLE</text>
+                <text x="786" y="181" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#0f172a" font-weight="700">Order Details</text>
+                <text x="786" y="196" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#64748b">Status Stepper</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('payments')">
+                <rect x="938" y="54" width="160" height="60" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+                <text x="1018" y="77" text-anchor="middle" font-family="Inter" font-size="10" fill="#065f46" font-weight="600">FINANCE</text>
+                <text x="1018" y="96" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#065f46" font-weight="700">Payments</text>
+              </g>
+
+              <g class="flow-box" onclick="navigate('deliveries')">
+                <rect x="938" y="226" width="160" height="60" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+                <text x="1018" y="249" text-anchor="middle" font-family="Inter" font-size="10" fill="#5b21b6" font-weight="600">FULFILLMENT</text>
+                <text x="1018" y="268" text-anchor="middle" font-family="Inter" font-size="13.5" fill="#5b21b6" font-weight="700">Deliveries</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       DESIGN SYSTEM SPEC
+       ===================================================================== */
+    function renderDesignSystem() {
+      const swatches = [
+        { name: 'Primary Cobalt', hex: '#1E40AF', role: 'CTAs, active nav, links' },
+        { name: 'Primary Hover', hex: '#1D4ED8', role: 'Button hover state' },
+        { name: 'Primary Tint', hex: '#EFF6FF', role: 'Selected rows, avatars' },
+        { name: 'Sidebar Slate', hex: '#0F172A', role: 'App shell, headings' },
+        { name: 'Surface White', hex: '#FFFFFF', role: 'Cards, tables, inputs' },
+        { name: 'App Background', hex: '#F8FAFC', role: 'Page canvas' },
+        { name: 'Success Green', hex: '#059669', role: 'Active, Paid, Delivered' },
+        { name: 'Warning Amber', hex: '#D97706', role: 'Pending, Low Stock' },
+        { name: 'Shipped Violet', hex: '#7C3AED', role: 'Shipped, In Transit' },
+        { name: 'Danger Red', hex: '#DC2626', role: 'Cancelled, Failed, Delete' }
+      ];
+
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Design System</h1>
+            <p class="page-subtitle">One unified palette, typography scale, spacing grid, and button hierarchy across every screen. Click any swatch to copy hex.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:var(--sp-6);">
+          <div class="card-header"><h2 class="card-title">Color Palette</h2></div>
+          <div class="card-body">
+            <div class="swatch-grid">
+              ${swatches.map(s => `
+                <div class="swatch" onclick="navigator.clipboard?.writeText('${s.hex}'); toast('Copied ${s.hex}', 'info')">
+                  <div class="swatch-color" style="background:${s.hex};"></div>
+                  <div class="swatch-info">
+                    <strong>${s.name}</strong>
+                    <code>${s.hex}</code>
+                    <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${s.role}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Typography (Inter)</h2></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+              <div><div style="font-size:24px;font-weight:700;letter-spacing:-.02em;">Page Title — 24px / Bold</div><span class="subtext">Used once at the top of each screen</span></div>
+              <div><div style="font-size:16px;font-weight:600;">Card Heading — 16px / SemiBold</div><span class="subtext">Section headers inside cards &amp; modals</span></div>
+              <div><div style="font-size:13.5px;font-weight:400;">Body &amp; Table Text — 13.5px / Regular</div><span class="subtext">Primary reading copy with 1.5 line height</span></div>
+              <div><div style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);">Table Header / Label — 11.5px / SemiBold</div><span class="subtext">Tabular numerals enforced on all ₹ amounts and IDs</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Buttons, Badges &amp; Spacing</h2></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:18px;">
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--text-3);margin-bottom:8px;">BUTTON STYLES (38px height · 8px radius)</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary">Primary</button>
+                  <button class="btn btn-secondary">Secondary</button>
+                  <button class="btn btn-ghost">Ghost</button>
+                  <button class="btn btn-danger">Danger</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--text-3);margin-bottom:8px;">SEMANTIC STATUS BADGES</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${['ACTIVE', 'PENDING', 'APPROVED', 'SHIPPED', 'DELIVERED', 'PAID', 'CANCELLED'].map(statusBadge).join('')}
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:600;color:var(--text-3);margin-bottom:6px;">4PX SPACING SCALE</div>
+                <div style="font-size:12.5px;color:var(--text-2);"><code>4 / 8 / 12 / 16 / 20 / 24 / 32px</code> · Card padding <code>24px</code> · Radius <code>8px</code> controls / <code>12px</code> cards</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot
+    render();
+  </script>
+</body>
+</html>

@@ -1,17 +1,17 @@
 package com.spk.vendorandpurchaseordermanagementsystem.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import com.spk.vendorandpurchaseordermanagementsystem.entity.Delivery;
 import com.spk.vendorandpurchaseordermanagementsystem.service.DeliveryService;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/deliveries")
+@RequiredArgsConstructor
 public class DeliveryController {
 
-    @Autowired
-    private DeliveryService deliveryService;
+    private final DeliveryService deliveryService;
 
     @PostMapping
     public Delivery addDelivery(@RequestBody Delivery delivery){

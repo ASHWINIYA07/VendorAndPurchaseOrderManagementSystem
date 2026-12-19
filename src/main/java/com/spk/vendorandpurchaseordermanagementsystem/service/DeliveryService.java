@@ -1,16 +1,16 @@
 package com.spk.vendorandpurchaseordermanagementsystem.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import lombok.RequiredArgsConstructor;
 
 import com.spk.vendorandpurchaseordermanagementsystem.entity.Delivery;
 import com.spk.vendorandpurchaseordermanagementsystem.repository.DeliveryRepository;
 
 @Service
+@RequiredArgsConstructor
 public class DeliveryService {
 
-    @Autowired
-    private DeliveryRepository deliveryRepository;
+    private final DeliveryRepository deliveryRepository;
 
     public Delivery addDelivery(Delivery delivery){
         return deliveryRepository.save(delivery);

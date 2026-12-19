@@ -1,16 +1,16 @@
 package com.spk.vendorandpurchaseordermanagementsystem.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import lombok.RequiredArgsConstructor;
 
 import com.spk.vendorandpurchaseordermanagementsystem.entity.Payment;
 import com.spk.vendorandpurchaseordermanagementsystem.repository.PaymentRepository;
 
 @Service
+@RequiredArgsConstructor
 public class PaymentService {
 
-    @Autowired
-    private PaymentRepository paymentRepository;
+    private final PaymentRepository paymentRepository;
 
     public Payment makePayment(Payment payment){
         return paymentRepository.save(payment);
